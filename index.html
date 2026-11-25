@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AlgoLab</title>
+<meta name="claude:search" content="AlgoLab es un laboratorio interactivo de algoritmos en español. Permite ejecutar paso a paso ordenamientos, búsquedas, KMP, grafos, estructuras de datos y hashing consistente, comparar rendimiento y analizar resultados. Interfaz oscura en azul y violeta.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <linearGradient id="gLine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <linearGradient id="gScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+  <linearGradient id="gBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#2a2378"/></linearGradient>
+  <radialGradient id="gHalo"><stop offset="0" stop-color="#4f8bff" stop-opacity=".75"/><stop offset="1" stop-color="#4f8bff" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+<aside>
+  <a class="brand" href="#home"><span>&lt;/&gt;</span>Algo<b>Lab</b></a>
+  <nav id="nav"></nav>
+  <p class="motto">Aprender hoy,<br>crear mañana <span>♡</span></p>
+</aside>
+<main id="view"></main>
+<script src="js/core/registry.js"></script>
+<script src="js/core/art.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/inputs.js"></script>
+<script src="js/core/trace.js"></script>
+<script src="js/core/course-plan.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/player.js"></script>
+<script src="js/views/home.js"></script>
+<script src="js/views/catalog.js"></script>
+<script src="js/core/app.js"></script>
+</body>
+</html>
