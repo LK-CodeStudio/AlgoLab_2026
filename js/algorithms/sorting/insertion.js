@@ -14,11 +14,11 @@
         c.comparisons++;
         if (a[j] <= key) break;
         a[j + 1] = a[j];
-        c.moves++;
+        c.writes++;
         t?.('shift', `${a[j]} > ${key}: se desplaza a la derecha.`, { active: [j, j + 1] });
         j--;
       }
-      a[j + 1] = key;
+      if (j + 1 !== i) { a[j + 1] = key; c.writes++; }
       t?.('insert', `${key} queda en la posición ${j + 1}.`, { pivot: [j + 1] });
     }
   }
@@ -39,13 +39,13 @@
     random: true,
     parse: i => ({ values: numbers(i.values, 30) }),
     run: p => Algo.traceSort(insertionSort, p.values),
-    stats: { comparisons: 'Comparaciones', moves: 'Movimientos' },
+    stats: { comparisons: 'Comparaciones', writes: 'Escrituras' },
     code: [
       'para i ← 1 hasta n−1',
       ['  clave ← A[i]; j ← i−1', 'key'],
       '  mientras j ≥ 0 y A[j] > clave',
       ['    A[j+1] ← A[j]; j ← j−1', 'shift'],
-      ['  A[j+1] ← clave', 'insert']
+      ['  si j+1 ≠ i: A[j+1] ← clave', 'insert']
     ],
     draw: drawBars,
     notes: {

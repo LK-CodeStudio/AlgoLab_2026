@@ -6,7 +6,7 @@
   Algo.SORTS = {};
 
   function traceSort(fn, input) {
-    const a = input.slice(), c = { comparisons: 0, moves: 0 }, steps = [];
+    const a = input.slice(), c = { comparisons: 0, writes: 0 }, steps = [];
     const t = (line, msg, hl = {}) => steps.push({
       line, msg, arr: a.slice(), stats: { ...c },
       hl: { active: hl.active, pivot: hl.pivot, range: hl.range, done: hl.done && hl.done.slice() }
@@ -35,18 +35,19 @@
     return a;
   }
 
-  // Real mean time in ms; comparisons and moves are averaged.
+  // Real mean time in ms; comparisons and writes are averaged.
+  // A write is one assignment into the array being sorted (a swap is two).
   function benchmark(id, n, type, reps, now = () => performance.now()) {
-    let time = 0, comparisons = 0, moves = 0;
+    let time = 0, comparisons = 0, writes = 0;
     for (let r = 0; r < reps; r++) {
-      const a = makeInput(n, type, r + 1), c = { comparisons: 0, moves: 0 };
+      const a = makeInput(n, type, r + 1), c = { comparisons: 0, writes: 0 };
       const t0 = now();
       Algo.SORTS[id](a, c, null);
       time += now() - t0;
       comparisons += c.comparisons;
-      moves += c.moves;
+      writes += c.writes;
     }
-    return { time: time / reps, comparisons: Math.round(comparisons / reps), moves: Math.round(moves / reps) };
+    return { time: time / reps, comparisons: Math.round(comparisons / reps), writes: Math.round(writes / reps) };
   }
 
   Object.assign(Algo, { traceSort, makeInput, benchmark });

@@ -14,7 +14,7 @@
         t?.('compare', `Se compara ${a[i]} con ${a[i + 1]}.`, { active: [i, i + 1], done });
         if (a[i] > a[i + 1]) {
           [a[i], a[i + 1]] = [a[i + 1], a[i]];
-          c.moves++;
+          c.writes += 2;
           swapped = true;
           t?.('swap', `${a[i + 1]} era mayor: se intercambian.`, { pivot: [i, i + 1], done });
         }
@@ -40,7 +40,7 @@
     random: true,
     parse: i => ({ values: numbers(i.values, 30) }),
     run: p => Algo.traceSort(bubbleSort, p.values),
-    stats: { comparisons: 'Comparaciones', moves: 'Movimientos' },
+    stats: { comparisons: 'Comparaciones', writes: 'Escrituras' },
     code: [
       'para fin ← n−1 hasta 1',
       '  para i ← 0 hasta fin−1',

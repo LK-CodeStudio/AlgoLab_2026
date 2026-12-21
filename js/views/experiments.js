@@ -6,8 +6,8 @@
   const { TYPES } = AlgoLab.measures;
 
   function history(view) {
-    const rows = store.experiments.flatMap(e => e.rows.map(r => [new Date(e.date).toLocaleString('es'), AlgoLab.find(r.id).name, e.n, TYPES[e.type], e.reps, r.comparisons, r.moves, r.time.toFixed(3)]));
-    const header = ['Fecha', 'Algoritmo', 'n', 'Entrada', 'Repeticiones', 'Comparaciones', 'Movimientos', 'Tiempo (ms)'];
+    const rows = store.experiments.flatMap(e => e.rows.map(r => [new Date(e.date).toLocaleString('es'), AlgoLab.find(r.id).name, e.n, TYPES[e.type], e.reps, r.comparisons, r.writes ?? '—', r.time.toFixed(3)]));
+    const header = ['Fecha', 'Algoritmo', 'n', 'Entrada', 'Repeticiones', 'Comparaciones', 'Escrituras', 'Tiempo (ms)'];
     view.innerHTML = `${head('Mis experimentos', 'Historial de comparaciones guardado en este navegador.')}
       ${rows.length ? `<p class="row" style="margin-bottom:12px"><button id="copy">Copiar como CSV</button><button id="clear">Borrar historial</button><span id="note" class="muted"></span></p>
         <textarea id="csv" hidden rows="8" style="width:100%"></textarea>

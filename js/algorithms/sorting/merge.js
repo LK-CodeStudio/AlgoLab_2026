@@ -19,12 +19,12 @@
         c.comparisons++;
         const takeLeft = left[i] <= right[j];
         a[k] = takeLeft ? left[i++] : right[j++];
-        c.moves++;
+        c.writes++;
         t?.('combine', `Mezcla: se escribe ${a[k]} en la posición ${k}.`, { range: [lo, hi], active: [k] });
         k++;
       }
-      while (i < left.length) { a[k++] = left[i++]; c.moves++; t?.('combine', `Se copia el resto izquierdo: ${a[k - 1]}.`, { range: [lo, hi], active: [k - 1] }); }
-      while (j < right.length) { a[k++] = right[j++]; c.moves++; t?.('combine', `Se copia el resto derecho: ${a[k - 1]}.`, { range: [lo, hi], active: [k - 1] }); }
+      while (i < left.length) { a[k++] = left[i++]; c.writes++; t?.('combine', `Se copia el resto izquierdo: ${a[k - 1]}.`, { range: [lo, hi], active: [k - 1] }); }
+      while (j < right.length) { a[k++] = right[j++]; c.writes++; t?.('combine', `Se copia el resto derecho: ${a[k - 1]}.`, { range: [lo, hi], active: [k - 1] }); }
     };
     sort(0, a.length - 1);
   }
@@ -45,7 +45,7 @@
     random: true,
     parse: i => ({ values: numbers(i.values, 30) }),
     run: p => Algo.traceSort(mergeSort, p.values),
-    stats: { comparisons: 'Comparaciones', moves: 'Movimientos' },
+    stats: { comparisons: 'Comparaciones', writes: 'Escrituras' },
     code: [
       'si lo ≥ hi: retornar',
       ['medio ← (lo + hi) / 2', 'split'],

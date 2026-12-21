@@ -23,9 +23,9 @@
         <button class="primary" id="run">Ejecutar experimento ▶</button></form>
         <div class="card"><h2>Tiempo medio de ejecución</h2>${r ? bars() : '<p class="muted">Ejecuta un experimento para ver los resultados.</p>'}</div></div>
       ${r ? `<div class="card scroll"><h2>Resultados (n = ${fmt(r.n)}, entrada ${TYPES[r.type].toLowerCase()}, ${r.reps} repeticiones)</h2>
-        <table><tr><th>Algoritmo</th><th>Comparaciones</th><th>Movimientos</th><th>Tiempo</th></tr>
-        ${r.rows.map(x => `<tr><td>${AlgoLab.find(x.id).name}</td><td>${fmt(x.comparisons)}</td><td>${fmt(x.moves)}</td><td>${ms(x.time)}</td></tr>`).join('')}</table>
-        <p class="muted">El tiempo depende del equipo y del navegador; las comparaciones no. Guardado en «Mis experimentos».</p></div>` : ''}`;
+        <table><tr><th>Algoritmo</th><th>Comparaciones</th><th>Escrituras</th><th>Tiempo</th></tr>
+        ${r.rows.map(x => `<tr><td>${AlgoLab.find(x.id).name}</td><td>${fmt(x.comparisons)}</td><td>${fmt(x.writes)}</td><td>${ms(x.time)}</td></tr>`).join('')}</table>
+        <p class="muted">El tiempo depende del equipo y del navegador; las comparaciones no. Escrituras: asignaciones en el arreglo (un intercambio son 2); no cuentan las copias auxiliares de Merge. Guardado en «Mis experimentos».</p></div>` : ''}`;
     view.querySelector('#form').onsubmit = e => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(e.target));

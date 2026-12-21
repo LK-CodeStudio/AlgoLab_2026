@@ -16,7 +16,7 @@
       }
       if (min !== i) {
         [a[i], a[min]] = [a[min], a[i]];
-        c.moves++;
+        c.writes += 2;
         t?.('swap', `El mínimo ${a[i]} pasa a la posición ${i}.`, { pivot: [i], active: [min], done });
       }
       done.push(i);
@@ -39,12 +39,12 @@
     random: true,
     parse: i => ({ values: numbers(i.values, 30) }),
     run: p => Algo.traceSort(selectionSort, p.values),
-    stats: { comparisons: 'Comparaciones', moves: 'Movimientos' },
+    stats: { comparisons: 'Comparaciones', writes: 'Escrituras' },
     code: [
       'para i ← 0 hasta n−2',
       '  min ← i; para j ← i+1 hasta n−1',
       ['    si A[j] < A[min]: min ← j', 'compare'],
-      ['  intercambiar(A[i], A[min])', 'swap']
+      ['  si min ≠ i: intercambiar(A[i], A[min])', 'swap']
     ],
     draw: drawBars,
     notes: {
