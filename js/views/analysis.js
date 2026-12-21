@@ -3,11 +3,12 @@
   'use strict';
   const Algo = globalThis.Algo;
   const { head, options } = AlgoLab.ui;
-  const { TYPES, fmt, ms, sorts } = AlgoLab.measures;
+  const { TYPES, fmt, sorts, exponent, EXPONENTS, WHY } = AlgoLab.measures;
 
-  const CONCLUSIONS = `Las comparaciones usan entradas generadas con semillas fijas, así que son reproducibles. Exponentes medidos (n de 100 a 10 000):
-• Entrada aleatoria: Bubble, Selection e Insertion ≈ 2.00; Merge ≈ 1.17; Quick ≈ 1.20. Concuerda con Θ(n²) y Θ(n log n): en este rango, n log n se ve como una potencia algo mayor que 1.
-• Entrada ordenada: Bubble e Insertion ≈ 1.00 (su mejor caso); Selection ≈ 2.00 (no depende de la entrada); Merge ≈ 1.14; Quick ≈ 2.00 (el último elemento como pivote es el peor posible).
+  const MIN_TIME = 0.1;   // ms; shorter measurements are mostly clock noise
+  const conclusions = type => `Entrada ${TYPES[type].toLowerCase()}. Exponentes de las comparaciones (n de 100 a 10 000, semillas fijas):
+${sorts().map(s => `• ${s.name}: ≈ ${EXPONENTS[type][s.id].toFixed(2)}`).join('\n')}
+${WHY[type]}
 El tiempo en milisegundos depende del equipo; las comparaciones no. Una medición ilustra el análisis, pero no lo demuestra.`;
 
   // SVG line chart; in log-log, each line's slope is the growth exponent.
@@ -30,14 +31,6 @@ El tiempo en milisegundos depende del equipo; las comparaciones no. Una medició
     </svg>`;
   }
 
-  // Exponent k of f(n) ≈ c·n^k by least squares on (log n, log f).
-  function exponent(sizes, values) {
-    const px = sizes.map(Math.log), py = values.map(v => Math.log(Math.max(v, 1)));
-    const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
-    const mx = mean(px), my = mean(py);
-    return px.reduce((s, v, i) => s + (v - mx) * (py[i] - my), 0) / px.reduce((s, v) => s + (v - mx) ** 2, 0);
-  }
-
   const study = { ids: ['bubble', 'merge', 'quick'], type: 'random', metric: 'comparisons', log: true, data: null };
   const SIZES = [100, 300, 1000, 3000, 10000];
   function analysis(view) {
@@ -45,14 +38,18 @@ El tiempo en milisegundos depende del equipo; las comparaciones no. Una medició
     let output = '<div class="card"><p class="muted">Elige los algoritmos y pulsa «Medir». Se prueban tamaños de 100 a 10 000.</p></div>';
     if (d) {
       const series = d.rows.map(r => ({ id: r.id, values: r.points.map(p => p[study.metric]) }));
-      const best = d.rows.reduce((a, b) => a.points.at(-1).time <= b.points.at(-1).time ? a : b);
+      const timed = study.metric === 'time';
+      const growth = points => {
+        const k = exponent(SIZES, points.map(p => p[study.metric]), timed ? MIN_TIME : 1);
+        return k === null ? '—' : `n^${k.toFixed(2)}`;
+      };
       output = `<div class="card"><h2>${study.metric === 'time' ? 'Tiempo de ejecución' : 'Comparaciones'} — entrada ${TYPES[d.type].toLowerCase()} ${study.log ? '(escala log-log)' : '(escala lineal)'}</h2>
           <p class="legend">${series.map(s => `<span><i style="background:${AlgoLab.find(s.id).color}"></i>${AlgoLab.find(s.id).name}</span>`).join('')}</p>${chart(SIZES, series, study.log, unit)}</div>
-        <div class="card scroll" style="margin-top:14px"><h2>Datos medidos (${unit})</h2><table><tr><th>Algoritmo</th>${SIZES.map(n => `<th>n = ${fmt(n)}</th>`).join('')}<th>Exponente empírico</th></tr>
-          ${d.rows.map(r => `<tr><td>${AlgoLab.find(r.id).name}</td>${r.points.map(p => `<td>${study.metric === 'time' ? p.time.toFixed(2) : fmt(p.comparisons)}</td>`).join('')}<td>n^${exponent(SIZES, r.points.map(p => p.comparisons)).toFixed(2)}</td></tr>`).join('')}</table></div>
+        <div class="card scroll" style="margin-top:14px"><h2>Datos medidos (${unit})</h2><table><tr><th>Algoritmo</th>${SIZES.map(n => `<th>n = ${fmt(n)}</th>`).join('')}<th>Exponente empírico (${timed ? 'tiempo' : 'comparaciones'})</th></tr>
+          ${d.rows.map(r => `<tr><td>${AlgoLab.find(r.id).name}</td>${r.points.map(p => `<td>${study.metric === 'time' ? p.time.toFixed(2) : fmt(p.comparisons)}</td>`).join('')}<td>${growth(r.points)}</td></tr>`).join('')}</table></div>
         <div class="card why" style="margin-top:14px"><h2>Conclusiones</h2>
-          <p style="white-space:pre-wrap">${CONCLUSIONS}</p>
-          <p class="muted">El exponente es un ajuste de las comparaciones en escala log-log. No es una demostración. Los tiempos muy pequeños están limitados por el reloj del navegador.</p></div>`;
+          <p style="white-space:pre-wrap">${conclusions(d.type)}</p>
+          <p class="muted">${timed ? `El exponente de la tabla se ajusta con los tiempos de al menos ${MIN_TIME} ms («—» si hay menos de 3). Es sensible al reloj, al compilador del navegador y a la carga del equipo, así que puede diferir del de las comparaciones.` : 'El exponente es un ajuste de las comparaciones en escala log-log. No es una demostración.'}</p></div>`;
     }
     view.innerHTML = `${head('Análisis de resultados', 'Contrasta la complejidad teórica con la medida.')}
       <form class="card row" id="form" style="margin-bottom:14px">
@@ -70,6 +67,7 @@ El tiempo en milisegundos depende del equipo; las comparaciones no. Una medició
       const button = view.querySelector('#run');
       button.textContent = 'Midiendo…'; button.disabled = true;
       setTimeout(() => {
+        study.ids.forEach(id => Algo.benchmark(id, 1000, study.type, 3));
         study.data = { type: study.type, rows: study.ids.map(id => ({ id, points: SIZES.map(n => Algo.benchmark(id, n, study.type, 3)) })) };
         if (location.hash === '#analysis') analysis(view);
       }, 30);
