@@ -67,13 +67,26 @@
     stats: { vertices: 'Vértices', edges: 'Aristas' },
     code: [
       'def a_independiente(phi):',
-      '    V = [(j, i) for j in range(m) for i in range(3)]',
-      ['    # un triángulo por cláusula', 'triangle'],
-      ['    # variante: un vértice por literal distinto', 'naive'],
-      ['    # arista entre x y ¬x', 'conflict'],
-      '    return V, E, m',
-      ['S = independiente(V, E, m)      # fuerza bruta', 'search'],
-      ['a = asignacion(phi, S)          # y se comprueba', 'verify']
+      '    V, E = [], []',
+      '    for j, clausula in enumerate(phi):',
+      '        T = []',
+      '        for l in clausula:',
+      ['            if un_vertice_por_literal and l in V: T.append(V[l])    # variante', 'naive'],
+      '            else: T.append(V.nuevo(literal=l, clausula=j))',
+      ['        E += pares(T)                              # triángulo', 'triangle'],
+      '    for u, v in pares(V):',
+      ['        if u.literal == -v.literal: E += [(u, v)]  # conflicto', 'conflict'],
+      '    return V, E, len(phi)',
+      'def independiente(desde, S):               # fuerza bruta',
+      '    if len(S) == m: return S',
+      '    for v in V[desde:]:',
+      '        if not any(adyacentes(u, v) for u in S):',
+      '            R = independiente(v + 1, S + [v])',
+      '            if R is not None: return R',
+      '    return None',
+      ['S = independiente(0, [])', 'search'],
+      'sat = any(satisface(a, phi) for a in asignaciones(phi))       # oráculo',
+      ['if S is not None: a = {x: x in literales(S) for x in variables(phi)}', 'verify']
     ],
     draw: s => {
       const n = s.V.length, clauses = [...new Set(s.V.map(v => v.j))], cols = Math.min(4, clauses.length);

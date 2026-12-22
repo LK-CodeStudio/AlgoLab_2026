@@ -63,13 +63,19 @@
       'def resolver(v):',
       '    for h in hijos[v]: resolver(h)',
       '    toma[v] = w[v] + sum(deja[h] for h in hijos[v])',
-      '    deja[v] = sum(max(toma[h], deja[h]) for h in hijos[v])',
-      ['    # fin del cálculo en v', 'compute'],
+      ['    deja[v] = sum(max(toma[h], deja[h]) for h in hijos[v])', 'compute'],
       'def reconstruir(v, padre_tomado):',
       '    usar = not padre_tomado and toma[v] > deja[v]',
-      ['    for h in hijos[v]: reconstruir(h, usar)', 'rebuild'],
-      ['# variante: goloso por mayor peso', 'greedy'],
-      ['# comparar con max(toma[raíz], deja[raíz])', 'end']
+      ['    if usar: S.add(v)', 'rebuild'],
+      '    for h in hijos[v]: reconstruir(h, usar)',
+      'resolver(raíz)',
+      'S = set()',
+      'if not goloso: reconstruir(raíz, False)',
+      'else:                                  # variante',
+      '    for v in ordenados_por_peso_desc(V):',
+      '        if v not in bloqueados:',
+      ['            S.add(v); bloqueados |= {v} | vecinos(v)', 'greedy'],
+      ['return sum(w[v] for v in S)            # óptimo: max(toma[raíz], deja[raíz])', 'end']
     ],
     draw: s => {
       const kids = s.weights.map(() => []), pos = [];
