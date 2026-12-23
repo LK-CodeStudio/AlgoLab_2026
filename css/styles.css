@@ -79,7 +79,7 @@ svg text.dim { fill: var(--muted); font-size: 11px; }
 .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .scrub { width: 100%; margin-top: 12px; }
 ol.code { list-style: none; margin: 0; padding: 8px 0; background: #0a0d24; border-radius: 8px; font: 13px/1.9 ui-monospace, Consolas, monospace; overflow-x: auto; }
-ol.code li { display: flex; gap: 12px; padding: 0 10px; white-space: pre; }
+ol.code li { display: flex; gap: 12px; padding: 0 10px; white-space: pre-wrap; }
 ol.code li span { color: #6d74a8; width: 18px; flex: none; }
 ol.code li.on { background: #43288f; }
 .why { border-color: #5a3fc0; }
