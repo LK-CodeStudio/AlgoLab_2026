@@ -104,7 +104,7 @@
     const go = { first: () => show(0), prev: () => show(index - 1), next: () => show(index + 1), last: () => show(steps.length - 1) };
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pause(); go[b.dataset.go](); });
     keys = e => {
-      if (/INPUT|SELECT|BUTTON|A/.test(e.target.tagName) || !steps) return;
+      if (/^(INPUT|SELECT|BUTTON|A)$/i.test(e.target.tagName) || !steps) return;
       if (e.key === 'ArrowRight') { pause(); go.next(); }
       else if (e.key === 'ArrowLeft') { pause(); go.prev(); }
       else if (e.key === ' ') { e.preventDefault(); play(); }

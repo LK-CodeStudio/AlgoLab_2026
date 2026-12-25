@@ -33,7 +33,9 @@
       const button = view.querySelector('#run');
       button.textContent = 'Midiendo…'; button.disabled = true;
       setTimeout(() => {
-        const rows = [cmp.a, cmp.b].map(id => ({ id, ...Algo.benchmark(id, cmp.n, cmp.type, cmp.reps) }));
+        const order = cmp.reps % 2 ? [cmp.a, cmp.b] : [cmp.b, cmp.a];
+        const rows = order.map(id => ({ id, ...Algo.benchmark(id, cmp.n, cmp.type, cmp.reps) }));
+        rows.sort((x, y) => x.id === cmp.a ? -1 : y.id === cmp.a ? 1 : 0);
         cmp.result = { n: cmp.n, type: cmp.type, reps: cmp.reps, rows, date: new Date().toISOString() };
         store.experiments = [cmp.result, ...store.experiments].slice(0, 50);
         store.save();

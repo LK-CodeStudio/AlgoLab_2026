@@ -66,14 +66,14 @@
     run: p => reduceSAT(p.phi, p.naive).steps,
     stats: { vertices: 'Vértices', edges: 'Aristas' },
     code: [
-      'def a_independiente(phi):',
+      'def reducir_a_independiente(phi):',
       '    V, E = [], []',
       '    for j, clausula in enumerate(phi):',
       '        T = []',
       '        for l in clausula:',
       ['            if un_vertice_por_literal and l in V: T.append(V[l])    # variante', 'naive'],
-      '            else: T.append(V.nuevo(literal=l, clausula=j))',
-      ['        E += pares(T)                              # triángulo', 'triangle'],
+      '            else: T.append(nuevo_vertice(literal=l, clausula=j))',
+      ['        E += pares(T)                              # triángulo completo', 'triangle'],
       '    for u, v in pares(V):',
       ['        if u.literal == -v.literal: E += [(u, v)]  # conflicto', 'conflict'],
       '    return V, E, len(phi)',
@@ -86,7 +86,10 @@
       '    return None',
       ['S = independiente(0, [])', 'search'],
       'sat = any(satisface(a, phi) for a in asignaciones(phi))       # oráculo',
-      ['if S is not None: a = {x: x in literales(S) for x in variables(phi)}', 'verify']
+      ['if S is not None:', 'verify'],
+      '    for x in variables(phi):',
+      '        a[x] = True if (x in literales(S)) else False',
+      '    # Literales negativos hacen a[|l|] = False'
     ],
     draw: s => {
       const n = s.V.length, clauses = [...new Set(s.V.map(v => v.j))], cols = Math.min(4, clauses.length);

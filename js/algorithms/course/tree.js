@@ -64,7 +64,7 @@
       '    for h in hijos[v]: resolver(h)',
       '    toma[v] = w[v] + sum(deja[h] for h in hijos[v])',
       ['    deja[v] = sum(max(toma[h], deja[h]) for h in hijos[v])', 'compute'],
-      'def reconstruir(v, padre_tomado):',
+      'def reconstruir(v, padre_tomado):                 # construye la solución óptima',
       '    usar = not padre_tomado and toma[v] > deja[v]',
       ['    if usar: S.add(v)', 'rebuild'],
       '    for h in hijos[v]: reconstruir(h, usar)',

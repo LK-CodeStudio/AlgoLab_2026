@@ -10,14 +10,19 @@
   const line = (p, q, color = '#3a427f', width = 2) => `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${color}" stroke-width="${width}"/>`;
 
   function bars(s) {
-      const max = Math.max(1, ...s.arr.map(Math.abs));
+      const min = Math.min(0, ...s.arr);
+      const max = Math.max(0, ...s.arr);
+      const scale = Math.max(Math.abs(min), Math.abs(max), 1);
+      const signed = min < 0;
       const { active = [], pivot = [], done = [], range } = s.hl;
-      return `<div class="bars">${s.arr.map((v, i) => {
+      return `<div class="bars ${signed ? 'signed' : ''}">${s.arr.map((v, i) => {
         let cls = done.includes(i) ? 'done' : '';
         if (pivot.includes(i)) cls = 'pivot';
         if (active.includes(i)) cls = 'active';
         if (range && (i < range[0] || i > range[1])) cls += ' out';
-        return `<div class="bar ${cls}"><i style="height:${Math.max(2, Math.abs(v) / max * 88)}%"></i>${v}</div>`;
+        const height = Math.max(2, Math.abs(v) / scale * (signed ? 44 : 88));
+        const position = signed ? (v < 0 ? 'top:50%' : 'bottom:50%') : 'bottom:0';
+        return `<div class="bar ${cls}"><i style="${position};height:${height}%"></i><span>${v}</span></div>`;
       }).join('')}</div>${legend([['blue', 'Pendiente'], ['amber', 'Comparando'], ['violet', 'Pivote / clave'], ['green', 'En su posición']])}`;
     }
 

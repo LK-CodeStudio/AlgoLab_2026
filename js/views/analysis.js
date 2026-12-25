@@ -3,13 +3,16 @@
   'use strict';
   const Algo = globalThis.Algo;
   const { head, options } = AlgoLab.ui;
-  const { TYPES, fmt, sorts, exponent, EXPONENTS, WHY } = AlgoLab.measures;
+  const { TYPES, fmt, sorts, exponent, WHY } = AlgoLab.measures;
 
   const MIN_TIME = 0.1;   // ms; shorter measurements are mostly clock noise
-  const conclusions = type => `Entrada ${TYPES[type].toLowerCase()}. Exponentes de las comparaciones (n de 100 a 10 000, semillas fijas):
-${sorts().map(s => `• ${s.name}: ≈ ${EXPONENTS[type][s.id].toFixed(2)}`).join('\n')}
+  const conclusions = (type, rows, metric) => `Entrada ${TYPES[type].toLowerCase()}. Exponentes empíricos de ${metric === 'time' ? 'tiempo' : 'comparaciones'} (n de 100 a 10 000, semillas fijas):
+${rows.map(r => {
+    const k = exponent(SIZES, r.points.map(p => p[metric]), metric === 'time' ? MIN_TIME : 1);
+    return `• ${AlgoLab.find(r.id).name}: ≈ ${k === null ? '—' : 'n^' + k.toFixed(2)}`;
+  }).join('\n')}
 ${WHY[type]}
-El tiempo en milisegundos depende del equipo; las comparaciones no. Una medición ilustra el análisis, pero no lo demuestra.`;
+Una medición ilustra el análisis, pero no lo demuestra.`;
 
   // SVG line chart; in log-log, each line's slope is the growth exponent.
   function chart(sizes, series, log, unit) {
@@ -48,7 +51,7 @@ El tiempo en milisegundos depende del equipo; las comparaciones no. Una medició
         <div class="card scroll" style="margin-top:14px"><h2>Datos medidos (${unit})</h2><table><tr><th>Algoritmo</th>${SIZES.map(n => `<th>n = ${fmt(n)}</th>`).join('')}<th>Exponente empírico (${timed ? 'tiempo' : 'comparaciones'})</th></tr>
           ${d.rows.map(r => `<tr><td>${AlgoLab.find(r.id).name}</td>${r.points.map(p => `<td>${study.metric === 'time' ? p.time.toFixed(2) : fmt(p.comparisons)}</td>`).join('')}<td>${growth(r.points)}</td></tr>`).join('')}</table></div>
         <div class="card why" style="margin-top:14px"><h2>Conclusiones</h2>
-          <p style="white-space:pre-wrap">${conclusions(d.type)}</p>
+          <p style="white-space:pre-wrap">${conclusions(d.type, d.rows, study.metric)}</p>
           <p class="muted">${timed ? `El exponente de la tabla se ajusta con los tiempos de al menos ${MIN_TIME} ms («—» si hay menos de 3). Es sensible al reloj, al compilador del navegador y a la carga del equipo, así que puede diferir del de las comparaciones.` : 'El exponente es un ajuste de las comparaciones en escala log-log. No es una demostración.'}</p></div>`;
     }
     view.innerHTML = `${head('Análisis de resultados', 'Contrasta la complejidad teórica con la medida.')}

@@ -39,6 +39,8 @@
   // A write is one assignment into the array being sorted (a swap is two).
   function benchmark(id, n, type, reps, now = () => performance.now()) {
     let time = 0, comparisons = 0, writes = 0;
+    const warmup = makeInput(Math.min(n, 100), type, 0);
+    Algo.SORTS[id](warmup, { comparisons: 0, writes: 0 }, null);
     for (let r = 0; r < reps; r++) {
       const a = makeInput(n, type, r + 1), c = { comparisons: 0, writes: 0 };
       const t0 = now();

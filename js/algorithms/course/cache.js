@@ -48,7 +48,7 @@
     run: p => cache(p.seq, p.k, p.policy).steps,
     stats: { misses: 'Fallos', hits: 'Aciertos' },
     code: [
-      'def regla(seq, t, cache):              # elemento a desalojar',
+      'def regla(seq, t, cache):              # retorna el elemento a desalojar',
       '    C = sorted(cache)                   # empates: orden alfabético',
       '    if politica == "LRU":  return min(C, key=ultimo_uso)',
       '    if politica == "FIFO": return min(C, key=momento_de_entrada)',
