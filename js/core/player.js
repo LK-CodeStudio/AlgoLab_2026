@@ -17,9 +17,53 @@
   function notes(algo) {
     const own = algo.notes || {};
     const book = algo.chapter ? `<p><a class="btn" target="_blank" rel="noopener" href="${AlgoLab.chapterUrl(algo.chapter)}">Leer la conferencia ${algo.chapter} ↗</a></p>` : '';
-    return `<div class="card" style="margin-top:14px"><h2>Ficha del portafolio</h2><p><b>Problema.</b> ${algo.desc}</p>
-      ${FIELDS.map(([k, title, hint]) => `<p style="margin-top:12px"><b>${title}.</b> ${own[k] ? `<span style="white-space:pre-wrap">${esc(own[k])}</span>` : `<span class="badge hard">Pendiente: lo escribes tú</span><br><span class="muted">${hint}</span>`}</p>`).join('')}${book}</div>`;
+    const sections = [
+      `<details class="portfolio-section"><summary>Problema</summary><div class="portfolio-content"><div><p>${esc(algo.desc)}</p></div></div></details>`,
+      ...FIELDS.map(([k, title, hint]) => `<details class="portfolio-section"><summary>${title}</summary><div class="portfolio-content"><div><p>${own[k] ? `<span style="white-space:pre-wrap">${esc(own[k])}</span>` : `<span class="badge hard">Pendiente: lo escribes tú</span><br><span class="muted">${hint}</span>`}</p></div></div></details>`)
+    ];
+    return `<section class="card portfolio" aria-label="Ficha del portafolio"><h2>Ficha del portafolio</h2>${sections.join('')}${book}</section>`;
   }
+
+  const sectionAnimations = new WeakMap();
+  function togglePortfolioSection(event) {
+    const summary = event.target.closest('.portfolio-section > summary');
+    if (!summary) return;
+    event.preventDefault();
+
+    const section = summary.parentElement;
+    const content = section.querySelector('.portfolio-content');
+    const opening = !section.open;
+    const currentHeight = opening ? 0 : content.getBoundingClientRect().height;
+    const currentOpacity = opening ? 0 : Number.parseFloat(getComputedStyle(content).opacity);
+    sectionAnimations.get(section)?.cancel();
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof content.animate !== 'function') {
+      section.open = opening;
+      content.style.removeProperty('height');
+      content.style.removeProperty('opacity');
+      return;
+    }
+
+    content.style.height = `${currentHeight}px`;
+    content.style.opacity = String(currentOpacity);
+    content.style.overflow = 'hidden';
+    if (opening) section.open = true;
+    const targetHeight = opening ? content.scrollHeight : 0;
+    const animation = content.animate(
+      [{ height: `${currentHeight}px`, opacity: currentOpacity }, { height: `${targetHeight}px`, opacity: opening ? 1 : 0 }],
+      { duration: 520, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+    );
+    sectionAnimations.set(section, animation);
+    animation.onfinish = () => {
+      if (sectionAnimations.get(section) !== animation) return;
+      if (!opening) section.open = false;
+      content.style.removeProperty('height');
+      content.style.removeProperty('opacity');
+      content.style.removeProperty('overflow');
+      sectionAnimations.delete(section);
+    };
+  }
+  if (typeof document !== 'undefined') document.addEventListener('click', togglePortfolioSection);
 
   const saved = {};   // inputs typed by the user, per algorithm
   let timer = null, keys = null;
