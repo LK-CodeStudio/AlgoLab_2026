@@ -33,7 +33,7 @@
     chapter: 3,
     desc: 'Emparejar dos grupos de n sin pares que se prefieran entre sí.',
     thumb: 'transform',
-    input: { a: '1 2 3 / 2 1 3 / 1 2 3', b: '2 1 3 / 1 2 3 / 1 2 3' },
+    input: { a: '1 2 3 / 1 2 3 / 1 2 3', b: '2 1 3 / 1 2 3 / 1 2 3' },
     labels: { a: 'Preferencias de a1 / a2 / …', b: 'Preferencias de b1 / b2 / …' },
     parse: i => {
       const read = s => String(s).split('/').map(r => words(r).map(v => v - 1));

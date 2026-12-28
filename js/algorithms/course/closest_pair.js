@@ -16,7 +16,7 @@
       stats.distances++;
       const d = dist(p, q);
       if (d < delta) { delta = d; best = [p, q]; }
-      snap(ln, `Distancia (${p}) – (${q}) = ${d.toFixed(1)}. Mejor hasta ahora: ${delta.toFixed(1)}.`, { pair: [p, q], ...extra });
+      snap(ln, `${extra.message ? `${extra.message} ` : ''}Distancia (${p}) – (${q}) = ${d.toFixed(1)}. Mejor hasta ahora: ${delta.toFixed(1)}.`, { pair: [p, q], ...extra });
       return d;
     };
     const rec = part => {
@@ -30,9 +30,19 @@
       snap('split', `Se divide por la recta x = ${x}.`, { cut: x, range });
       const d = Math.min(rec(part.slice(0, mid)), rec(part.slice(mid)));
       let local = d;
-      const strip = part.filter(p => Math.abs(p[0] - x) < d).sort((a, b) => a[1] - b[1]);
-      snap('strip', `Franja central de semiancho δ = ${d.toFixed(1)} con ${strip.length} puntos.`, { cut: x, band: d, range });
-      strip.forEach((p, i) => strip.slice(i + 1, i + 1 + neighbors).forEach(q => { local = Math.min(local, measure(p, q, 'neighbor', { cut: x, band: d, range })); }));
+      const strip = part.filter(p => Math.abs(p[0] - x) < d).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+      snap('strip', `Franja central de semiancho δ = ${d.toFixed(1)} con ${strip.length} puntos; se ordenan por y.`, { cut: x, band: d, range, strip, neighbors });
+      for (let i = 0; i < strip.length; i++) {
+        const last = Math.min(strip.length, i + neighbors + 1);
+        for (let j = i + 1; j < last; j++) {
+          const p = strip[i], q = strip[j], offset = j - i;
+          local = Math.min(local, measure(p, q, 'neighbor', {
+            cut: x, band: d, range, strip, stripIndex: i, neighborIndex: j,
+            neighbors,
+            message: `En la franja ordenada por y, p = (${p}) compara con el siguiente ${offset} (máximo ${neighbors} siguientes): q = (${q}).`
+          }));
+        }
+      }
       return local;
     };
     const result = rec(Q);
@@ -76,11 +86,31 @@
     ],
     draw: s => {
       const at = p => [p[0] * 6 + 20, 320 - p[1] * 6];
+      const strip = s.strip || [];
+      const order = strip.length ? `<div class="closest-strip-order">
+        <strong>Franja ordenada por y (cada punto mira hasta ${s.neighbors || 7} posiciones siguientes):</strong>
+        <ol>${strip.map((p, i) => {
+          const classes = [
+            i === s.stripIndex ? 'current' : '',
+            s.stripIndex !== undefined && i > s.stripIndex && i <= s.stripIndex + s.neighbors ? 'window' : '',
+            i === s.neighborIndex ? 'compared' : ''
+          ].filter(Boolean).join(' ');
+          return `<li class="${classes}"><span>${i + 1}</span><b>(${p[0]}, ${p[1]})</b></li>`;
+        }).join('')}</ol>
+        ${s.stripIndex !== undefined ? `<p>Ventana de candidatos: posiciones ${s.stripIndex + 2}–${Math.min(strip.length, s.stripIndex + s.neighbors + 1)}; pareja actual marcada.</p>` : ''}
+      </div>` : '';
       return `<svg viewBox="0 0 640 340">
         ${s.band !== undefined ? `<rect x="${(s.cut - s.band) * 6 + 20}" y="0" width="${s.band * 12}" height="340" fill="#8b4dff" opacity=".15"/>` : ''}
         ${s.cut !== undefined ? line([s.cut * 6 + 20, 0], [s.cut * 6 + 20, 340], '#8b4dff') : ''}
         ${s.best ? line(at(s.best[0]), at(s.best[1]), '#22a565', 4) : ''}${s.pair ? line(at(s.pair[0]), at(s.pair[1]), '#f5b83d', 2) : ''}
-        ${s.points.map(p => `<circle cx="${at(p)[0]}" cy="${at(p)[1]}" r="5" fill="${s.range && (p[0] < s.range[0] || p[0] > s.range[1]) ? '#3a427f' : '#2e90fa'}"><title>${p}</title></circle>`).join('')}</svg>`;
+        ${s.points.map(p => {
+          const i = strip.indexOf(p);
+          const fill = s.range && (p[0] < s.range[0] || p[0] > s.range[1]) ? '#3a427f'
+            : i === s.stripIndex ? '#f5b83d'
+              : i === s.neighborIndex ? '#22a565'
+                : i >= 0 ? '#a78bfa' : '#2e90fa';
+          return `<circle cx="${at(p)[0]}" cy="${at(p)[1]}" r="5" fill="${fill}"><title>${p}</title></circle>`;
+        }).join('')}</svg>${order}`;
     },
     notes: {
       problem: `Entrada: una sucesión P de n ≥ 2 puntos del plano.

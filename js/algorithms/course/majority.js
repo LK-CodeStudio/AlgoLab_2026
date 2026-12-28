@@ -8,16 +8,17 @@
   function majority(A, verify = true) {
     const [steps, emit] = recorder(), stats = { count: 0 };
     let cand = null;
-    const snap = (ln, msg, i) => emit(ln, msg, { A, i, cand }, stats);
+    const snap = (ln, msg, i, extra = {}) => emit(ln, msg, { A, i, cand, ...extra }, stats);
     A.forEach((x, i) => {
       if (stats.count === 0) { cand = x; stats.count = 1; snap('candidate', `Contador en 0: ${x} pasa a ser candidato.`, i); }
       else if (x === cand) { stats.count++; snap('goUp', `${x} coincide con el candidato: sube el contador.`, i); }
       else { stats.count--; snap('cancel', `${x} ≠ ${cand}: se cancelan.`, i); }
     });
-    const times = A.filter(x => x === cand).length;
+    const times = cand === null ? 0 : A.filter(x => x === cand).length;
+    const isMajority = cand !== null && 2 * times > A.length;
     const truth = A.find(x => 2 * A.filter(y => y === x).length > A.length) ?? null;
-    const result = verify ? (2 * times > A.length ? cand : null) : (stats.count > 0 ? cand : null);
-    snap('end', `${verify ? `Verificación: ${cand} aparece ${times} de ${A.length} veces.` : 'Atajo: se confía en el contador.'} Respuesta: ${result ?? 'no hay mayoría'}. ${result === truth ? 'Es correcta.' : '¡Es INCORRECTA!'}`, -1);
+    const result = verify ? (isMajority ? cand : null) : (stats.count > 0 ? cand : null);
+    snap('end', `${verify ? `Verificación: ${cand ?? 'no hay candidato'} aparece ${times} de ${A.length} veces.` : 'Atajo: se confía en el contador.'} Respuesta: ${result ?? 'no hay mayoría'}. ${result === truth ? 'Es correcta.' : '¡Es INCORRECTA!'}`, -1, { times, isMajority });
     return { steps, result, truth };
   }
 
@@ -48,7 +49,14 @@
       ['            c -= 1', 'cancel'],
       ['    return candidato if 2 * A.count(candidato) > len(A) else None', 'end']
     ],
-    draw: s => `<div class="cells">${s.A.map((x, k) => `<div class="cell ${k === s.i ? 'active' : x === s.cand ? 'done' : ''}">${k}<b>${esc(x)}</b></div>`).join('')}</div><h2>Candidato: ${esc(s.cand ?? '—')}</h2>`,
+    draw: s => `<div class="cells">${s.A.map((x, k) => `<div class="cell ${k === s.i ? 'active' : x === s.cand ? 'done' : ''}">${k}<b>${esc(x)}</b></div>`).join('')}</div>
+      <h2>Candidato: ${esc(s.cand ?? '—')}</h2>
+      ${s.line === 'end'
+        ? `<div class="majority-result ${s.isMajority ? 'majority-yes' : 'majority-no'}" role="status">
+            <strong>${s.cand === null ? 'No hay mayoría' : s.isMajority ? 'Sí es mayoría' : 'No es mayoría'}</strong>
+            <span>${s.times} de ${s.A.length} apariciones; se requiere más de ${s.A.length}/2.</span>
+          </div>`
+        : `<p class="muted">Contador de cancelación: ${s.stats.count}</p>`}`,
     notes: {
       problem: `Entrada: una sucesión A[0..n−1], n ≥ 1, de elementos sobre los que solo se puede preguntar si dos son iguales (no hay orden ni hash).
 Definición. m es mayoritario si |{i : A[i] = m}| > n/2. Hay a lo sumo uno, porque dos sumarían más de n apariciones.

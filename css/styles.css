@@ -132,3 +132,17 @@ td.on { background: #43288f; }
 
 @media (prefers-reduced-motion: reduce) { .portfolio-section summary::after { transition: none; } }
 @media (max-width: 900px) { .art { display: none; } }
+.majority-result { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.majority-result strong { font-size: 18px; }
+.majority-result span { color: var(--muted); font-size: 13px; }
+.majority-yes { background: #164b3a; border-color: var(--green); }
+.majority-no { background: #4b2035; border-color: var(--red); }
+.closest-strip-order { width: 100%; min-width: 0; }
+.closest-strip-order > strong, .closest-strip-order p { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.closest-strip-order ol { display: flex; gap: 5px; list-style: none; margin: 0; padding: 0 0 6px; overflow-x: auto; }
+.closest-strip-order li { display: grid; gap: 3px; justify-items: center; padding: 5px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; }
+.closest-strip-order li span { color: var(--muted); }
+.closest-strip-order li b { white-space: nowrap; }
+.closest-strip-order li.window { border-color: #8b4dff; }
+.closest-strip-order li.current { background: #6a470e; border-color: #f5b83d; }
+.closest-strip-order li.compared { background: #164b3a; border-color: var(--green); }
