@@ -61,9 +61,29 @@
         ${table(['Tarea', 'Duración', 'Plazo', 'Retraso'], s.order.map(j => [j.id, j.t, j.d, s.done.find(d => d.id === j.id)?.late ?? '—']))}`;
     },
     notes: {
-      correctness: `Argumento de intercambio. Hay un óptimo sin tiempos muertos. Llamemos inversión a una tarea i situada antes que j con di > dj. Si hay inversiones, hay una entre tareas adyacentes. Al intercambiarlas, j termina antes; i termina donde antes terminaba j (instante f), y su retraso max(0, f − di) no supera max(0, f − dj). Las demás no cambian: L no aumenta y hay una inversión menos. Repitiendo se llega a un óptimo sin inversiones. Todos los órdenes sin inversiones solo difieren entre tareas de igual plazo y tienen el mismo L (la última del bloque termina en el mismo instante). Luego el orden por plazo es óptimo.`,
-      complexity: `Ordenar O(n log n) más un recorrido O(n): total O(n log n); memoria O(n). El óptimo que muestra la app prueba los n! órdenes y sirve solo para verificar.`,
-      lowerBound: `Ω(n): hay que leer cada tarea, porque alargar mucho una no leída cambia el retraso máximo. No demuestro que Ω(n log n) sea necesaria para producir un orden óptimo.`,
+      problem: `Entrada: n ≥ 1 tareas; la tarea i tiene duración tᵢ > 0 y plazo dᵢ. Hay una sola máquina, disponible desde el instante 0, que ejecuta una tarea a la vez y sin interrumpirla.
+Una planificación asigna a cada i un inicio sᵢ ≥ 0, sin solapamientos. Finaliza en fᵢ = sᵢ+tᵢ.
+Retraso: ℓᵢ = máx(0, fᵢ − dᵢ). Retraso máximo: L = máx_i ℓᵢ.
+Salida: una planificación que minimiza L.
+Definición. Una inversión es un par (i,j) con i antes que j y dᵢ > dⱼ.`,
+      correctness: `Lema 1. Hay una planificación óptima sin tiempos muertos.
+Demostración. Adelantar una tarea hasta el final de la anterior no aumenta ningún fᵢ, ni por tanto L. ∎
+Lema 2. Si una planificación sin tiempos muertos tiene una inversión, tiene una entre tareas consecutivas.
+Demostración. Si cada tarea consecutiva tuviera plazo ≥ el anterior, por transitividad no habría ninguna inversión. ∎
+Lema 3. Intercambiar una inversión consecutiva (i,j) elimina exactamente una inversión y no aumenta L.
+Demostración. Las demás tareas no cambian sus instantes de fin. j termina antes, así que ℓⱼ no crece. i pasa a terminar en f, el antiguo fin de j, y su nuevo retraso es máx(0, f−dᵢ) ≤ máx(0, f−dⱼ), porque dᵢ > dⱼ; el término derecho es el antiguo ℓⱼ ≤ L. ∎
+Lema 4. Todas las planificaciones sin inversiones ni tiempos muertos tienen el mismo L.
+Demostración. Solo difieren en el orden dentro de cada bloque de igual plazo d. El bloque ocupa el mismo intervalo en todas, y su mayor retraso es el de su última tarea, que termina al final del intervalo. ∎
+Teorema. Ordenar por plazo no decreciente y ejecutar sin pausas minimiza L.
+Demostración. Tómese una óptima sin tiempos muertos (Lema 1). Aplicando los Lemas 2 y 3 un número finito de veces (a lo sumo n(n−1)/2) se obtiene otra óptima sin inversiones. Por el Lema 4, la planificación golosa tiene ese mismo L. ∎`,
+      complexity: `Ordenar por plazo: O(n log n) comparaciones. Recorrer acumulando el fin y el máximo: O(n).
+Total O(n log n) en tiempo y O(n) de memoria.
+El óptimo que muestra la app prueba los n! órdenes y solo sirve para verificar.`,
+      lowerBound: `Teorema 1. Calcular el L óptimo requiere leer las n tareas: Ω(n).
+Demostración. Sea R el valor respondido sin haber leído la tarea i. El adversario le da plazo 0 y duración mayor que R. Entonces en toda planificación ℓᵢ ≥ tᵢ > R, y la respuesta R es incorrecta. ∎
+Teorema 2. Producir un orden óptimo requiere Ω(n log n) comparaciones en el modelo en que los plazos solo se comparan entre sí.
+Demostración. Considérense las entradas con tᵢ = 1 y plazos que forman una permutación de {1, …, n}. L = 0 es posible, y solo con un orden: la tarea de plazo 1 debe ir primera, la de plazo 2 segunda, etc. Hay n! entradas con n! salidas distintas, así que el árbol de decisión tiene al menos n! hojas y altura ≥ log₂(n!) = Ω(n log n). ∎
+La regla golosa es óptima en ese modelo. Con plazos enteros pequeños, un ordenamiento por conteo, fuera del modelo, baja la cota a O(n).`,
       error: `«La más corta primero» falla con 1/100 10/10: retraso 1 frente a 0. «Menor holgura» falla con 1/2 5/5: retraso 4 frente a 1. En ambos casos queda una inversión cuyo intercambio mejora la solución.`
     }
   });

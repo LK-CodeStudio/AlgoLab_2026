@@ -103,11 +103,24 @@
         <p class="muted">${n} vértices. Violeta: misma cláusula. Rojo: conflicto x / ¬x. Verde: conjunto independiente.</p>`;
     },
     notes: {
-      correctness: `Se prueba que φ es satisfacible si y solo si G tiene un conjunto independiente de tamaño m.
-Ida: con una asignación que satisface φ, se toma en cada cláusula una aparición de un literal verdadero. Hay a lo sumo una por triángulo y nunca x junto a ¬x: es independiente.
-Vuelta: un independiente S de tamaño m toma exactamente un vértice de cada triángulo y no contiene x y ¬x a la vez. Haciendo verdaderos los literales de S (el resto, arbitrario), cada cláusula queda satisfecha.`,
-      complexity: `3m vértices, 3m aristas de triángulos y a lo sumo C(3m, 2) en total: la construcción es O(m²), polinomial. Decidir el independiente y el oráculo de la app usan fuerza bruta exponencial; no forman parte de la reducción.`,
-      lowerBound: `Como 3-SAT es NP-completo (Cook-Levin) y la reducción es polinomial, Conjunto Independiente es NP-duro; además está en NP, porque un conjunto se verifica en tiempo polinomial. Es NP-completo: no tiene algoritmo polinomial salvo que P = NP.`,
+      problem: `3-SAT. Entrada: una fórmula φ = C₁ ∧ … ∧ C_m, donde cada cláusula es C_j = (l_j1 ∨ l_j2 ∨ l_j3) y cada l es un literal x o ¬x, con tres variables distintas por cláusula. Pregunta: ¿existe una asignación de verdad que satisfaga φ?
+Conjunto independiente (IS). Entrada: un grafo G y un entero k. Pregunta: ¿hay k vértices dos a dos no adyacentes?
+Problema de esta ficha: hallar una función f, computable en tiempo polinomial, con f(φ) = (G,k), tal que φ es satisfacible si y solo si G tiene un independiente de tamaño k. Es decir, 3-SAT ≤ₚ IS.
+Construcción: un vértice por cada aparición de literal; las tres de una cláusula forman un triángulo; se unen además todas las parejas de apariciones x y ¬x; k = m.`,
+      correctness: `Teorema. φ es satisfacible si y solo si G tiene un conjunto independiente de tamaño m.
+Demostración (⇒). Sea α una asignación que satisface φ. En cada cláusula se elige una aparición de un literal verdadero según α; sea S el conjunto de las m elegidas. Dos elegidas están en triángulos distintos, y no pueden ser x y ¬x porque ambas son verdaderas bajo α. Luego S es independiente y |S| = m.
+(⇐). Sea S independiente con |S| = m. Cada triángulo admite a lo sumo un vértice de S y hay m triángulos, así que S toma exactamente uno de cada uno. S no contiene a la vez x y ¬x, porque están unidos. Defínase α(x) = verdadero si x aparece en S, y falso en otro caso. Todo literal de S es verdadero: si es x, por definición; si es ¬x, porque x no está en S. Cada cláusula tiene un literal en S, luego α satisface φ. ∎
+La prueba de (⇐) es constructiva: de S se obtiene la asignación en tiempo polinomial.`,
+      complexity: `Tamaño de la salida: |V| = 3m, aristas de triángulos 3m, y aristas en total ≤ C(3m, 2). Con n variables, n ≤ 3m.
+Teorema. La reducción es polinomial.
+Demostración. Crear los vértices es O(m) y comprobar todas las parejas es C(3m, 2) = O(m²), con inserción de aristas O(1) esperado en un conjunto hash. ∎
+La app comprueba aristas repetidas con búsqueda lineal (O(m²) cada vez), así que su construcción es O(m⁴), aún polinomial. La búsqueda del independiente y el oráculo son exponenciales y no forman parte de la reducción.`,
+      lowerBound: `Aquí la cota es de dificultad condicional.
+Teorema. IS es NP-completo.
+Demostración. (1) IS ∈ NP: el certificado es un conjunto de k vértices, verificable en O(k²) consultas de adyacencia. (2) IS es NP-duro: 3-SAT es NP-completo (Cook-Levin; citado) y 3-SAT ≤ₚ IS por el teorema de correctitud; la composición de reducciones polinomiales es polinomial. ∎
+Corolario. Si IS tuviera un algoritmo polinomial, entonces P = NP.
+Demostración. Componiendo la reducción con ese algoritmo se decidiría 3-SAT en tiempo polinomial. ∎
+No se conoce una cota inferior incondicional superpolinomial. Para la reducción en sí: hay que leer φ, Ω(m), y esta construcción puede producir Θ(m²) aristas (por ejemplo, si x aparece en la mitad de las cláusulas y ¬x en la otra mitad).`,
       error: `Con un vértice por literal, la fórmula 1 2 3 / 1 2 -3 es satisfacible, pero sus cuatro vértices son adyacentes dos a dos y no hay independiente de tamaño 2. Un mismo literal debe poder ser testigo de varias cláusulas: por eso hay un vértice por aparición.`
     }
   });

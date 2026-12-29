@@ -62,11 +62,25 @@
       ${table(['Receptor', 'Preferencias', 'Pareja'], p.b.map((r, b) => [`b${b + 1}`, r.map(x => 'a' + (x + 1)).join(' › '), s.partner[b] === null ? 'libre' : 'a' + (s.partner[b] + 1)]))}
       <p class="muted">Cola de libres: ${s.free.map(a => 'a' + (a + 1)).join(', ') || '∅'}</p>`,
     notes: {
-      correctness: `Terminación: cada iteración hace una propuesta nueva (nadie repite destinatario), así que hay a lo sumo n².
-Perfecto: un receptor que recibe una propuesta queda emparejado para siempre. Si un proponente libre hubiera agotado su lista, los n receptores estarían emparejados con n proponentes distintos, contradicción.
-Estabilidad: supongamos que (a, b) bloquea. Como a prefiere b a su pareja final, ya le propuso, y b lo rechazó o lo dejó por alguien mejor. Las parejas de b solo mejoran, así que b prefiere su pareja final a a. Contradicción.`,
-      complexity: `A lo sumo n(n−1)+1 propuestas. Con la tabla rango, construida en Θ(n²), cada propuesta cuesta O(1) (versión de Python; la traza de la app usa búsqueda lineal). Total Θ(n²) en el peor caso, contando la tabla; memoria Θ(n²).`,
-      lowerBound: `Todo algoritmo que halle un emparejamiento estable debe consultar Ω(n²) entradas de las listas en el peor caso (Ng y Hirschberg, 1990; resultado citado, no demostrado aquí). Gale-Shapley es por tanto óptimo.`,
+      problem: `Entrada: dos conjuntos disjuntos A (proponentes) y B (receptores), con |A| = |B| = n, y para cada persona un orden total estricto de preferencia sobre el otro conjunto.
+Definiciones. Un emparejamiento perfecto es una biyección μ : A → B. Un par (a,b) lo bloquea si b ≠ μ(a), a prefiere b a μ(a) y b prefiere a a μ⁻¹(b). μ es estable si ningún par lo bloquea.
+Salida: un emparejamiento perfecto y estable.`,
+      correctness: `Lema 1. Una vez que un receptor recibe una propuesta, queda emparejado hasta el final, y sus parejas sucesivas son cada vez mejores para él.
+Demostración. Acepta la primera y solo cambia cuando prefiere al nuevo proponente. ∎
+Lema 2 (terminación). Hay a lo sumo n² iteraciones y un proponente libre siempre tiene a quién proponer.
+Demostración. Cada iteración es una propuesta nueva, porque siguiente[a] solo crece. Si un a libre hubiera agotado su lista, los n receptores habrían recibido propuesta y, por el Lema 1, estarían emparejados con n proponentes distintos de a: imposible, pues solo quedan n−1. ∎
+Teorema 1. La salida es un emparejamiento perfecto y estable.
+Demostración. Al terminar no hay proponentes libres y las parejas son siempre disjuntas: es perfecto. Si (a,b) bloqueara, como a prefiere b a μ(a) y propone en orden, ya habría propuesto a b. b lo rechazó o lo abandonó por alguien mejor y, por el Lema 1, prefiere μ⁻¹(b) a a. Contradicción. ∎
+Definición. b es alcanzable para a si algún emparejamiento estable los une.
+Teorema 2 (óptimo para quien propone). Cada a recibe su mejor pareja alcanzable, sin importar el orden de la cola.
+Demostración. Supongamos que no, y considérese el primer momento en que un receptor b rechaza (o abandona) a un a para quien es alcanzable. b se queda con a′, a quien prefiere a a. Sea μ′ estable con μ′(a) = b y sea b′ = μ′(a′). Como fue el primer rechazo de una pareja alcanzable, a′ no ha sido rechazado por b′, así que prefiere b a b′. Entonces (a′,b) bloquea μ′. Contradicción. ∎`,
+      complexity: `Lema. Hay a lo sumo n(n−1)+1 propuestas.
+Demostración. Si un proponente llega a su última opción, los otros n−1 receptores ya lo rechazaron y están emparejados con los otros n−1 proponentes; la última opción está libre y el algoritmo termina con esa propuesta. Así, a lo sumo uno hace n propuestas y los demás n−1: (n−1)(n−1)+n = n(n−1)+1. ∎
+Con la tabla rango[b][a] (construida en Θ(n²)), comparar dos pretendientes es O(1); con cola e índices, cada iteración es O(1). Total Θ(n²) en el peor caso, contando la tabla. Memoria Θ(n²).
+Nota: la versión JavaScript de la app usa indexOf en lugar de la tabla, O(n) por comparación, por lo que su peor caso es O(n³).`,
+      lowerBound: `Cota trivial: la salida tiene n pares, Ω(n).
+Teorema (Ng y Hirschberg, 1990; citado, no demostrado aquí). Todo algoritmo que halle un emparejamiento estable, accediendo a las listas mediante consultas, necesita Ω(n²) consultas en el peor caso.
+Como la entrada tiene 2n² datos, Gale-Shapley con tabla de rangos es asintóticamente óptimo.`,
       error: `Límite, no error: el resultado favorece a quien propone. Con a = «1 2 / 2 1» y b = «2 1 / 1 2», si propone el grupo a se obtiene a1–b1, a2–b2. Intercambiando los dos campos (propone b) se obtiene b1–a2, b2–a1. Ambos son estables.`
     }
   });

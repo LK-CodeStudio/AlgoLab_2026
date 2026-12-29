@@ -127,10 +127,34 @@
         <p class="muted">flujo/capacidad. Amarillo: camino de aumento. Rojo: flujo que se deshace. Violeta: saturada.</p>`;
     },
     notes: {
-      correctness: `Cada aumento respeta las capacidades residuales y la conservación. Dinic termina cuando t no es alcanzable en la residual; entonces, si S son los vértices alcanzables desde s, las aristas que salen de S están saturadas y las que entran no tienen flujo: el valor del flujo es la capacidad del corte, y ningún flujo supera un corte. Es máximo.
-Terminación (lema de la distancia): durante una fase toda arista residual cumple nivel(v) ≤ nivel(u)+1, pues las nuevas son inversas que bajan un nivel. Un camino s–t de longitud d = nivel(t) usaría solo aristas del grafo de niveles no saturadas, lo que contradice que la fase dejó un flujo bloqueante. La distancia sube en cada fase y hay a lo sumo V−1.`,
-      complexity: `Cada BFS cuesta O(V+E). En una fase hay a lo sumo E aumentos (cada uno satura una arista que no se recupera) de longitud menor que V, y cada puntero recorre su lista una sola vez: O(VE) por fase. Total O(V²E). Memoria O(V+E). El corte por fuerza bruta de la app, O(2^V · E), es solo verificación.`,
-      lowerBound: `Ω(V+E) por tener que leer la red. Dinic no es óptimo: existen algoritmos de tiempo casi lineal (Chen, Kyng, Liu, Peng, Probst Gutenberg y Sachdeva, 2022; citado).`,
+      problem: `Entrada: una red (V, E, c, s, t): grafo dirigido, capacidades c(e) ∈ ℕ, fuente s y sumidero t ≠ s.
+Definición. Un flujo es f : E → ℝ con 0 ≤ f(e) ≤ c(e) y, para todo v ≠ s,t, flujo entrante = flujo saliente. Su valor |f| es el flujo neto que sale de s.
+Salida: un flujo de valor máximo.
+Red residual: cada arista e = (u,v) aporta el arco (u,v) con capacidad c(e)−f(e) y el arco inverso (v,u) con capacidad f(e). Un corte es S ⊆ V con s ∈ S y t ∉ S; su capacidad c(S) es la suma de c(e) sobre las aristas que salen de S.`,
+      correctness: `Lema 1. Aumentar en y ≤ (mínima capacidad residual) a lo largo de un camino residual s–t produce un flujo de valor |f|+y.
+Demostración. La elección de y respeta 0 ≤ f ≤ c. En cada vértice interior entran y y salen y unidades netas; en s el neto saliente crece en y. ∎
+Lema 2. Para todo flujo f y corte S: |f| ≤ c(S).
+Demostración. Sumando la conservación sobre S, |f| = f(salientes de S) − f(entrantes a S) ≤ c(S) − 0. ∎
+Lema 3. Si t no es alcanzable en la residual, f es máximo.
+Demostración. Sea S el conjunto alcanzable desde s. Las aristas que salen de S están saturadas y las que entran tienen flujo 0, así que |f| = c(S). Por el Lema 2, ningún flujo lo supera. ∎
+Fases. nivel(v) es la distancia BFS desde s en la residual al empezar la fase. Un arco es admisible si tiene capacidad > 0 y nivel(cabeza) = nivel(cola)+1.
+Lema 4. Al terminar una fase no queda ningún camino s–t formado por arcos admisibles (flujo bloqueante).
+Demostración. Durante la fase los arcos admisibles solo pierden capacidad: los aumentos crean capacidad en los inversos, que bajan un nivel y no son admisibles. Se avanza el puntero it[u] solo si el arco está saturado, no sube de nivel, o desde su cabeza no hay camino admisible a t; ninguna de las tres cosas puede revertirse en la fase. La fase acaba cuando s agota su lista. ∎
+Lema 5 (distancia). nivel(t) crece estrictamente de una fase a la siguiente.
+Demostración. Sea d = nivel(t). Tras la fase, cada arco residual (u,v) entre vértices alcanzables existía al inicio, con nivel(v) ≤ nivel(u)+1, o es el inverso de un arco admisible, con nivel(v) = nivel(u)−1. Los vértices antes inalcanzables lo siguen siendo, porque ningún aumento los tocó. Luego todo camino s–t tiene longitud ≥ d, y solo mide d si todos sus arcos suben un nivel, es decir, si eran admisibles al inicio y conservan capacidad. El Lema 4 lo impide. ∎
+Teorema. Dinic termina y devuelve un flujo máximo.
+Demostración. Por el Lema 5 hay a lo sumo |V|−1 fases; cada una es finita porque cada aumento entero sube |f| y |f| está acotado. Al parar, t no es alcanzable: se aplica el Lema 3. ∎
+Corolario (flujo máximo, corte mínimo): máx |f| = mín c(S), y con capacidades enteras el flujo hallado es entero.`,
+      complexity: `Sean V = |V| y E = |E|, con E ≥ V−1.
+BFS: O(V+E) por fase.
+Aumentos: cada uno satura el arco cuello de botella, que no recupera capacidad en la fase; hay a lo sumo E arcos admisibles, luego ≤ E aumentos.
+Trabajo de empujar: cada camino exitoso tiene menos de V arcos, O(VE) en total; cada intento fallido avanza un puntero, y los punteros suman a lo sumo 2E avances.
+Teorema. Una fase cuesta O(VE) y el algoritmo O(V²E).
+Demostración. O(V+E) + O(VE) + O(E) = O(VE), por a lo sumo V−1 fases. ∎
+Memoria O(V+E). El corte por fuerza bruta, O(2^V·E), y las copias de la traza son de la app.`,
+      lowerBound: `Teorema. Hallar el valor del flujo máximo requiere Ω(E) lecturas en el peor caso.
+Demostración. Considérese s → aᵢ (capacidad M), aᵢ → bⱼ (capacidad 1) y bⱼ → t (capacidad M), con M grande. El flujo máximo es la cantidad de aristas intermedias. Si no se lee la capacidad de una de ellas, el adversario la cambia a 0: la respuesta correcta baja en 1 sin alterar lo leído. ∎
+Con los V vértices por inicializar, Ω(V+E). Dinic no alcanza esa cota: existen algoritmos de tiempo casi lineal (Chen, Kyng, Liu, Peng, Probst Gutenberg y Sachdeva, 2022; citado).`,
       error: `Avanzar el puntero tras un empuje descarta aristas que aún tienen capacidad: la fase ya no es bloqueante. El valor final sigue siendo correcto, pero falla el lema de la distancia. Prueba s-a:4 a-b:2 a-c:2 b-d:1 b-e:1 c-d:1 c-e:1 d-t:2 e-t:2: Dinic usa 1 fase y la variante 4, todas a distancia 4.`
     }
   });

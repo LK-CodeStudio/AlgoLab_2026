@@ -106,9 +106,25 @@
     ],
     draw: kmp,
     notes: {
-      correctness: `Invariante: j es la longitud del mayor prefijo propio de P que es sufijo de lo leído de T. Los bordes de P[0..j−1], de mayor a menor, son j, lps[j−1], lps[lps[j−1]−1], …; ante un desajuste se prueban en ese orden, así que no se salta ninguna coincidencia posible. Cuando j llega a |P| hay una ocurrencia y se continúa con su mayor borde, lo que permite solapamientos. La construcción de lps usa el mismo argumento de P contra sí mismo.`,
-      complexity: `En el recorrido, 2i − j aumenta al menos en 1 por iteración y no pasa de 2n: a lo sumo 2n iteraciones. Construir lps cuesta O(m). Total Θ(n + m); memoria O(m) además de la salida.`,
-      lowerBound: `En el peor caso hay que leer el patrón y el texto: con T = aⁿ y P = aᵐ, cambiar cualquier carácter del texto elimina alguna ocurrencia. Ω(n + m) con n ≥ m; KMP es óptimo en el peor caso.`,
+      problem: `Sea Σ un alfabeto. Entrada: un texto T ∈ Σⁿ y un patrón P ∈ Σᵐ, con m ≥ 1.
+Salida: el conjunto {s : 0 ≤ s ≤ n−m y T[s..s+m−1] = P}, en orden creciente. Las ocurrencias pueden solaparse.
+Definiciones. Un borde de una cadena w es una cadena distinta de w que es a la vez prefijo y sufijo de w. Para 0 ≤ i < m, lps[i] es la longitud del borde más largo de P[0..i].`,
+      correctness: `Lema 1 (cadena de bordes). Si b es el borde más largo de w, los bordes de w son b y los bordes de b.
+Demostración. Un borde de b es prefijo y sufijo de b, y por tanto de w. Recíprocamente, un borde u ≠ b de w es más corto que b; como u y b son prefijos de w, u es prefijo de b, y como son sufijos, u es sufijo de b. ∎
+Así, los bordes de P[0..k−1] tienen longitudes lps[k−1], lps[lps[k−1]−1], …, 0.
+Lema 2 (construcción de lps). construirLPS calcula lps correctamente.
+Demostración. Un borde no vacío de P[0..i] de longitud c+1 es un borde de P[0..i−1] de longitud c seguido de P[c] = P[i]. El ciclo mantiene: lps[0..i−1] es correcto y len es la longitud de un borde de P[0..i−1] tal que ningún borde más largo se puede extender con P[i]. Si P[i] = P[len], len es el mayor extensible y lps[i] = len+1. Si no y len > 0, el siguiente candidato es, por el Lema 1, lps[len−1]. Si len = 0, no hay borde extensible y lps[i] = 0. Tras fijar lps[i], len = lps[i] es el borde máximo de P[0..i], el punto de partida para i+1. ∎
+Invariante de la búsqueda. Al inicio de cada iteración, j < m es la longitud de un prefijo de P que es sufijo de T[0..i−1], ningún prefijo más largo (de longitud < m) puede producir una ocurrencia no reportada, y están reportadas todas las ocurrencias que terminan antes de i.
+Demostración. Vale con i = j = 0. Los prefijos de P más cortos que j que son sufijos de T[0..i−1] son exactamente los bordes de P[0..j−1] (mismo argumento que el Lema 1). Si T[i] = P[j], el candidato se extiende a j+1; si j+1 = m, se reporta s = i+1−m y se continúa con el mayor borde de P, lps[m−1], el siguiente candidato posible. Si T[i] ≠ P[j] y j > 0, el candidato j no se puede extender y se pasa al siguiente borde, lps[j−1]; los intermedios no son sufijos de lo leído. Si j = 0, ningún prefijo no vacío termina en i y se avanza. ∎
+Teorema. KMP reporta exactamente las ocurrencias de P en T.
+Demostración. Solo reporta cuando los m caracteres coinciden (correctitud parcial), por el invariante no omite ninguna (completitud) y termina por la cota siguiente. ∎`,
+      complexity: `Lema (búsqueda). El ciclo hace a lo sumo 2n iteraciones.
+Demostración. Sea Φ = 2i−j. Al coincidir, i y j suben 1: Φ sube 1 (y sube más si además j baja a lps[m−1]). En un salto, j disminuye y Φ sube al menos 1. En un avance con j = 0, Φ sube 2. Φ empieza en 0 y Φ ≤ 2n porque j ≥ 0 e i ≤ n. ∎
+Lema (construcción). El mismo argumento con Φ = 2i−len muestra que construirLPS hace a lo sumo 2m iteraciones.
+Teorema. El tiempo total es Θ(n+m) en el peor caso, y la memoria extra Θ(m), además de la salida. El texto se recorre sin retroceder.`,
+      lowerBound: `Teorema. Si |Σ| ≥ 2 y n ≥ m, todo algoritmo determinista examina n+m caracteres en el peor caso.
+Demostración (adversario). Sean T = aⁿ y P = aᵐ; la salida correcta es {0, …, n−m}. Si no se examina T[k], se cambia por b: toda posición k pertenece a alguna ventana de longitud m, que deja de ser ocurrencia. Si no se examina P[k], se cambia por b: desaparecen todas las ocurrencias. En ambos casos el algoritmo ve las mismas respuestas y da la misma salida, ahora incorrecta. ∎
+Por tanto Ω(n+m) y KMP es óptimo en el peor caso.`,
       error: `Sin LPS, poner j = 0 y seguir avanzando pierde coincidencias: con P = AAB y T = AAAB no encuentra la que empieza en la posición 1.`
     }
   });

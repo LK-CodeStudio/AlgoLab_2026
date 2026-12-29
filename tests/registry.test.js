@@ -12,7 +12,7 @@ test('registry: every algorithm file is included in index.html', () => {
 
 test('registry: line tags, metrics and notes of every algorithm', () => {
   for (const a of AlgoLab.algorithms) {
-    assert.deepEqual(Object.keys(a.notes), ['correctness', 'complexity', 'lowerBound', 'error'], a.id);
+    assert.deepEqual(Object.keys(a.notes), ['problem', 'correctness', 'complexity', 'lowerBound', 'error'], a.id);
     if (a.view) continue;
     const tags = a.code.filter(Array.isArray).map(l => l[1]);
     assert.equal(new Set(tags).size, tags.length, a.id + ': duplicate tags');

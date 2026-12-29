@@ -14,12 +14,15 @@
     ['complexity', 'Complejidad', '¿Qué operación cuentas? ¿Cuántas veces se ejecuta en el peor caso y cuánta memoria extra usa?'],
     ['lowerBound', 'Cota mínima', '¿Qué tiene que hacer obligatoriamente cualquier algoritmo para este problema?'],
     ['error', 'Error o límite', '¿Con qué entrada falla la variante? ¿Qué paso de la demostración deja de valer?']];
+  // Highlights the lead-in of each definition, theorem and proof.
+  const LEAD = /^((?:Definici(?:ón|ones)|Teorema|Lema|Corolario|Proposición|Observación|Invariante|Demostración|Entrada|Salida|Postcondición|Modelo|Terminación)(?: [^.:\n]{0,60})?[.:])/gm;
+  const formal = text => `<span style="white-space:pre-wrap">${esc(text).replace(LEAD, '<strong>$1</strong>')}</span>`;
   function notes(algo) {
     const own = algo.notes || {};
     const book = algo.chapter ? `<p><a class="btn" target="_blank" rel="noopener" href="${AlgoLab.chapterUrl(algo.chapter)}">Leer la conferencia ${algo.chapter} ↗</a></p>` : '';
     const sections = [
-      `<details class="portfolio-section"><summary>Problema</summary><div class="portfolio-content"><div><p>${esc(algo.desc)}</p></div></div></details>`,
-      ...FIELDS.map(([k, title, hint]) => `<details class="portfolio-section"><summary>${title}</summary><div class="portfolio-content"><div><p>${own[k] ? `<span style="white-space:pre-wrap">${esc(own[k])}</span>` : `<span class="badge hard">Pendiente: lo escribes tú</span><br><span class="muted">${hint}</span>`}</p></div></div></details>`)
+      `<details class="portfolio-section"><summary>Problema</summary><div class="portfolio-content"><div><p>${esc(algo.desc)}</p>${own.problem ? `<p>${formal(own.problem)}</p>` : ''}</div></div></details>`,
+      ...FIELDS.map(([k, title, hint]) => `<details class="portfolio-section"><summary>${title}</summary><div class="portfolio-content"><div><p>${own[k] ? formal(own[k]) : `<span class="badge hard">Pendiente: lo escribes tú</span><br><span class="muted">${hint}</span>`}</p></div></div></details>`)
     ];
     return `<section class="card portfolio" aria-label="Ficha del portafolio"><h2>Ficha del portafolio</h2>${sections.join('')}${book}</section>`;
   }

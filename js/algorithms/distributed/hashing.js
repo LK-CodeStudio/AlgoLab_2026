@@ -118,9 +118,27 @@
     thumb: 'ring',
     view,
     notes: {
-      correctness: `Cada clave pertenece al primer punto del anillo en sentido horario, hallado por búsqueda binaria, volviendo al inicio si hace falta. Al añadir un nodo solo aparecen puntos nuevos: el sucesor de una clave es el de antes o uno nuevo, así que las claves solo se mueven hacia el nodo añadido. Al eliminarlo, solo cambian las que eran suyas.`,
-      complexity: `Con N nodos, r réplicas y K claves: construir el anillo O(Nr log(Nr)); localizar una clave O(log(Nr)); asignar todas O(Nr log(Nr) + K log(Nr)), más el cálculo de los hash. Memoria O(Nr + K).`,
-      lowerBound: `Para que un nodo nuevo reciba su parte equitativa deben moverse cerca de K/(N+1) claves. Con posiciones aleatorias, el anillo mueve esa cantidad en esperanza.`,
+      problem: `Sea M = 2¹⁶ y el anillo ℤ_M = {0, …, M−1} recorrido en sentido creciente (horario). Sean N un conjunto no vacío de nodos, K un conjunto de claves, r ≥ 1 el número de réplicas y h una función hash en ℤ_M.
+Cada nodo a ∈ N ocupa los puntos h(a, 1), …, h(a, r). El conjunto de puntos se ordena por (posición, nombre del nodo).
+Definición. El sucesor de una clave c es el primer punto de ese orden con posición ≥ h(c); si no existe, el primer punto del orden.
+Salida: la asignación A : K → N, donde A(c) es el nodo del sucesor de c.
+Propiedad deseada (monotonía): al pasar de N a N ∪ {b}, ninguna clave cambia entre dos nodos antiguos.`,
+      correctness: `Lema (búsqueda binaria). sucesor devuelve el punto de la definición.
+Demostración. Invariante sobre el anillo ordenado R de tamaño L: todas las posiciones en R[0..lo−1] son < h(c) y todas en R[hi..L−1] son ≥ h(c). Cada paso reduce hi−lo y conserva el invariante. Al terminar, lo = hi es el primer índice con posición ≥ h(c), o L si no hay; en ese caso lo mod L = 0. ∎
+Teorema (monotonía). Sea A′ la asignación tras añadir b. Para toda clave c, A′(c) = A(c) o A′(c) = b.
+Demostración. El nuevo conjunto de puntos contiene al anterior y conserva su orden relativo. El primer punto a partir de h(c) es el de antes o un punto de b situado delante. ∎
+Corolario. Al eliminar b, solo cambian de nodo las claves c con A(c) = b: es el teorema leído al revés.`,
+      complexity: `Sea L = r·|N| el número de puntos.
+Construir el anillo: L cálculos de hash y ordenar, O(L log L).
+Localizar una clave: O(log L) comparaciones, porque cada paso de la búsqueda binaria divide el intervalo a la mitad. Hay que sumar el cálculo de h, proporcional a la longitud de la clave.
+Asignar todas: O(L log L + |K| log L). Memoria O(L + |K|).
+La vista de la app reconstruye todo en cada cambio; el cálculo del desbalance cuesta O(|N|·|K|).`,
+      lowerBound: `Teorema. Sea n = |N|. Si tras añadir b este debe recibir q claves, al menos q claves cambian de nodo; con reparto equitativo, q ≈ |K|/(n+1).
+Demostración. Las q claves de b estaban antes en otro nodo, porque b no existía. ∎
+Por monotonía, el anillo mueve exactamente las claves que recibe b: no hace movimientos superfluos.
+Proposición. En el modelo ideal (posiciones uniformes e independientes, sin colisiones), la cantidad esperada de claves movidas es |K|/(n+1).
+Demostración. Tras añadir b hay n+1 nodos cuyos puntos son intercambiables, así que cada uno recibe una clave dada con probabilidad 1/(n+1). Se suma sobre K. ∎
+Es una igualdad en esperanza: una ejecución concreta puede estar desequilibrada.`,
       error: `Límite: con una sola réplica los arcos son muy desiguales; los nodos virtuales suelen repartir mejor. Con hash(k) mod N, al pasar de N a N+1 se mueve en esperanza una fracción N/(N+1) de las claves.`
     }
   });

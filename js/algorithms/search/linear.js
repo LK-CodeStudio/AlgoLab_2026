@@ -38,9 +38,20 @@
     ],
     draw: drawCells,
     notes: {
-      correctness: `Invariante: al empezar la iteración i, x no está en A[0..i−1]. Si se devuelve i, A[i] = x. Si el ciclo termina, x no está en A.`,
-      complexity: `A lo sumo n comparaciones: Θ(n). Si x está y su posición es uniforme, (n+1)/2 en promedio. Memoria O(1).`,
-      lowerBound: `Ω(n) en un arreglo sin orden: si una posición no se consulta, el adversario puede poner x allí.`,
+      problem: `Entrada: un arreglo A[0..n−1] de números, sin ninguna hipótesis de orden, y un número x.
+Salida: un índice r.
+Postcondición: si x aparece en A, r = mín {i : A[i] = x}; si no, r = −1.`,
+      correctness: `Invariante. Al comenzar la iteración i, x no está en A[0..i−1].
+Demostración. Vale para i = 0 (tramo vacío). Se pasa a i+1 solo si A[i] ≠ x, lo que extiende el invariante. ∎
+Teorema. El algoritmo cumple la postcondición.
+Demostración. Si devuelve i, entonces A[i] = x y, por el invariante, no hay apariciones anteriores. Si el ciclo termina, el invariante con i = n dice que x no está en A. Termina porque hay a lo sumo n iteraciones. ∎`,
+      complexity: `Se cuentan comparaciones de x con elementos de A.
+Peor caso: n (x ausente o solo en la última posición). Mejor caso: 1.
+Promedio. Si x aparece una vez y su posición es uniforme: E[C] = (1/n)·Σ_{k=1..n} k = (n+1)/2 = Θ(n).
+Memoria extra: O(1).`,
+      lowerBound: `Teorema. Todo algoritmo determinista que resuelva el problema consulta las n posiciones en el peor caso.
+Demostración (adversario). El adversario responde a cada consulta con un valor distinto de x. Supongamos que el algoritmo termina sin haber consultado la posición k. Las entradas «ninguna posición vale x» y «solo A[k] = x» son compatibles con todas las respuestas dadas, así que el algoritmo responde lo mismo en ambas, pero las respuestas correctas son −1 y k. Contradicción. ∎
+Por tanto la búsqueda lineal es óptima.`,
       error: `No aprovecha que los datos estén ordenados.`
     }
   });

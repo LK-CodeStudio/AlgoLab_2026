@@ -49,9 +49,24 @@
     ],
     draw: drawBars,
     notes: {
-      correctness: `Invariante: antes de la iteración i, A[0..i−1] es una permutación ordenada de los i primeros elementos originales. El ciclo interno desplaza los mayores que la clave y la coloca tras el último que no lo es.`,
-      complexity: `Θ(n + I), donde I es la cantidad de inversiones: Θ(n) si está ordenada, Θ(n²) en el peor caso y en promedio. Memoria O(1). Es estable.`,
-      lowerBound: `Todo ordenamiento por comparaciones necesita Ω(n log n): su árbol de decisión tiene al menos n! hojas y altura mínima log₂(n!) = Θ(n log n).`,
+      problem: `Entrada: una sucesión A = (a₀, …, aₙ₋₁) de n números (n ≥ 1) en un arreglo.
+Salida: el mismo arreglo, reordenado en el sitio como A′ = (a′₀, …, a′ₙ₋₁).
+Postcondición: (1) existe una biyección π de {0, …, n−1} tal que a′ᵢ = a_π(i) para todo i (A′ es una permutación de A); (2) a′₀ ≤ a′₁ ≤ … ≤ a′ₙ₋₁.
+Definición. Una inversión de A es un par (i, j) con i < j y aᵢ > aⱼ. I(A) denota la cantidad de inversiones; 0 ≤ I(A) ≤ n(n−1)/2, y A está ordenado si y solo si I(A) = 0.
+Estabilidad (propiedad adicional): si aᵢ = aⱼ con i < j, en la salida aᵢ queda antes que aⱼ.`,
+      correctness: `Invariante. Antes de la iteración i (1 ≤ i ≤ n), A[0..i−1] es una permutación ordenada y estable de los i primeros elementos originales, y A[i..n−1] no ha cambiado.
+Inicio. Con i = 1, un solo elemento está ordenado.
+Conservación. Sea x = A[i] la clave. El ciclo interno desplaza una posición a la derecha, de derecha a izquierda, los elementos mayores que x, y para en el primer j con A[j] ≤ x o con j = −1. Como A[0..i−1] está ordenado, todos los elementos en posiciones ≤ j son ≤ x y todos los desplazados son > x. Al escribir x en j+1, A[0..i] queda ordenado. Los elementos iguales a x no se desplazan, así que x queda después de ellos (estabilidad).
+Terminación. El ciclo interno decrece j en cada vuelta y el externo tiene n−1 iteraciones. Al salir, i = n y el invariante es la postcondición. ∎`,
+      complexity: `Lema. El total de desplazamientos es exactamente I(A).
+Demostración. Al insertar x = aᵢ, el prefijo contiene los elementos originales a₀, …, aᵢ₋₁, así que se desplazan exactamente los aₖ con k < i y aₖ > aᵢ, es decir, las inversiones cuyo segundo índice es i. Se suma sobre todo i. ∎
+Comparaciones. Cada desplazamiento consume una comparación verdadera, y cada iteración hace como mucho una comparación falsa más. Por tanto I(A) ≤ C ≤ I(A) + n − 1.
+Teorema. El tiempo es Θ(n + I(A)): Θ(n) si A está ordenado y Θ(n²) si es estrictamente decreciente. En una permutación uniforme de elementos distintos, E[I(A)] = n(n−1)/4, porque cada par está invertido con probabilidad 1/2; el promedio es Θ(n²).
+Memoria extra: O(1).`,
+      lowerBound: `Modelo: árbol de decisión por comparaciones. El algoritmo solo obtiene información de las claves comparando dos de ellas.
+Teorema. Todo algoritmo determinista de ordenamiento por comparaciones hace Ω(n log n) comparaciones en el peor caso.
+Demostración. Basta considerar entradas de n claves distintas. El algoritmo es un árbol binario: cada nodo interno es una comparación, cada rama un resultado y cada hoja la permutación que se aplica a la entrada. Dos órdenes relativos distintos de las claves requieren permutaciones distintas, así que llegan a hojas distintas. Hay al menos n! hojas. Un árbol binario de altura h tiene a lo sumo 2^h hojas, luego 2^h ≥ n!, es decir, h ≥ log₂(n!). Además, n! ≥ (n/2)^(n/2), porque al menos n/2 de sus factores son mayores o iguales que n/2. Por tanto h ≥ (n/2)·log₂(n/2) = Ω(n log n). ∎
+Cota para su clase. Un algoritmo que mueve los elementos de una en una posición (equivalente a intercambios adyacentes) elimina a lo sumo una inversión por movimiento y necesita Ω(n²) en el peor caso.`,
       error: `Es lento con entradas invertidas, donde I = n(n−1)/2.`
     }
   });

@@ -81,9 +81,24 @@
     ],
     draw: tree,
     notes: {
-      correctness: `Invariante: en cada nodo, el subárbol izquierdo tiene claves menores y el derecho mayores. La búsqueda descarta solo el subárbol donde la clave no puede estar; la inserción añade una hoja en el lugar al que llega esa búsqueda y conserva el invariante. Cada paso baja un nivel, así que termina. Las claves repetidas se ignoran.`,
-      complexity: `Buscar o insertar: O(h), con h la altura. Si está equilibrado, O(log n); en el peor caso O(n). Memoria O(n).`,
-      lowerBound: `Por comparaciones, buscar entre n claves exige Ω(log n) en el peor caso.`,
+      problem: `Entrada: una sucesión de claves numéricas v₁, …, v_r que se insertan en un árbol inicialmente vacío, y una clave x.
+Sea K el conjunto de claves distintas insertadas y n = |K|.
+Salida: un árbol binario de búsqueda que almacena K y la respuesta a «¿x ∈ K?».
+Definición. Un árbol binario es de búsqueda (ABB) si en todo nodo con clave k las claves del subárbol izquierdo son < k y las del derecho son > k. La altura h es la máxima cantidad de aristas de la raíz a una hoja (h = −1 si está vacío).`,
+      correctness: `Lema (búsqueda). Si x está en el árbol, está en el subárbol del nodo actual.
+Demostración. Vale en la raíz. Si x < k, la propiedad de ABB excluye a x del nodo y de su subárbol derecho, así que solo puede estar en el izquierdo. El caso x > k es simétrico. ∎
+Corolario. La búsqueda responde correctamente: si llega a un nodo con clave x, la encontró; si llega a nulo, x no está. Termina porque cada paso baja un nivel.
+Teorema (inserción). insertar(x) produce un ABB con claves K ∪ {x}.
+Demostración. Si x ∈ K, la búsqueda lo halla y no se modifica nada. Si no, x se cuelga como hoja donde la búsqueda encontró nulo. En cada ancestro, x quedó del lado que la propiedad exige, según la comparación hecha al bajar; los demás subárboles no cambian. ∎
+Por inducción en r, tras todas las inserciones se tiene un ABB que almacena K.`,
+      complexity: `Buscar o insertar visita los nodos de un camino desde la raíz: a lo sumo h+1 comparaciones de claves, O(h+1) tiempo.
+Cotas de la altura: ⌈log₂(n+1)⌉−1 ≤ h ≤ n−1.
+Peor caso: claves insertadas en orden creciente forman una cadena, h = n−1, y construirla cuesta 0 + 1 + … + (n−1) = Θ(n²).
+Árbol equilibrado: h = Θ(log n). Si las n claves se insertan en orden aleatorio uniforme, la altura esperada es O(log n) (resultado clásico, citado).
+Memoria: Θ(n); la versión iterativa usa O(1) auxiliar.`,
+      lowerBound: `Teorema. En cualquier ABB con n claves, alguna búsqueda exitosa hace al menos ⌈log₂(n+1)⌉ comparaciones de clave.
+Demostración. Un árbol binario en el que toda búsqueda visita a lo sumo t nodos tiene como máximo 1 + 2 + … + 2^(t−1) = 2^t−1 nodos. Por tanto n ≤ 2^t−1. ∎
+Para cualquier estructura basada en comparaciones, el mismo argumento sobre su árbol de decisión da Ω(log n) por búsqueda. Un ABB balanceado alcanza la cota; este, sin balanceo, no.`,
       error: `Insertar claves ya ordenadas produce una cadena. Los árboles balanceados o los splay (O(log n) amortizado) lo evitan.`
     }
   });

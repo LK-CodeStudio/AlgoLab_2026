@@ -92,10 +92,26 @@
         <p class="muted">Dentro: vértice:peso. Debajo: valor si se toma / si no se toma.</p>`;
     },
     notes: {
-      correctness: `Inducción sobre la altura. Un conjunto independiente del subárbol de v o contiene a v, y entonces no contiene a sus hijos, o no lo contiene y cada hijo queda libre. No hay aristas entre subárboles de hijos distintos, así que los máximos se eligen por separado y se suman: toma(v) = w(v) + Σ deja(h); deja(v) = Σ max(toma(h), deja(h)). En una hoja, toma = w y deja = 0.
-La reconstrucción, de la raíz hacia abajo, toma v solo si el padre no fue tomado y toma(v) > deja(v), con lo que alcanza el máximo y respeta la independencia.`,
-      complexity: `Cada vértice se resuelve una vez y cada arista se usa un número constante de veces: Θ(n) en tiempo y memoria; la recursión usa O(altura) de pila. La traza de la app copia las tablas en cada paso y cuesta más.`,
-      lowerBound: `Ω(n): hay que leer todos los pesos, pues aumentar mucho uno no leído cambia la respuesta. La programación dinámica es óptima.`,
+      problem: `Entrada: un árbol T = (V,E) de n ≥ 1 vértices con raíz ρ y pesos w : V → ℝ, w ≥ 0.
+Definición. I ⊆ V es independiente si no contiene los dos extremos de ninguna arista.
+Salida: un conjunto independiente I que maximiza w(I) = Σ_{v∈I} w(v).
+Notación: T_v es el subárbol con raíz v; H(v) son los hijos de v.`,
+      correctness: `Definiciones. toma(v) = máximo peso de un independiente de T_v que contiene a v; deja(v) = máximo peso de uno que no lo contiene.
+Teorema 1. toma(v) = w(v) + Σ_{h∈H(v)} deja(h), y deja(v) = Σ_{h∈H(v)} máx(toma(h), deja(h)).
+Demostración. Inducción en la altura de T_v. En una hoja, toma = w(v) y deja = 0. En general, las aristas de T_v son las de los T_h y las {v,h}. Un independiente de T_v es la unión de sus partes en cada T_h, más quizá v, y no hay aristas entre subárboles distintos. Si contiene a v, ningún hijo puede estar y cada parte es un independiente de T_h sin h, elegible por separado: se suman los deja(h). Si no contiene a v, cada parte es libre: se suman los máximos. ∎
+Teorema 2. reconstruir(ρ, falso) devuelve un independiente de peso máx(toma(ρ), deja(ρ)), que es el óptimo.
+Demostración. Afirmación: reconstruir(v, t) produce un independiente óptimo de T_v, con la restricción de excluir v si t es verdadero. Inducción en la altura. Si t es falso y toma(v) > deja(v), se toma v y cada hijo se resuelve con t verdadero, alcanzando w(v) + Σ deja(h) = toma(v). En otro caso no se toma v y cada hijo se resuelve con t falso, alcanzando Σ máx(toma(h), deja(h)) = deja(v), que es el óptimo permitido. La independencia se respeta porque un hijo de un vértice tomado nunca se toma. ∎
+La terminación es inmediata: cada llamada baja en el árbol.`,
+      complexity: `Cada vértice se resuelve una vez y se reconstruye una vez, y cada arista interviene un número constante de veces:
+Σ_v O(1 + |H(v)|) = O(n + (n−1)) = Θ(n).
+Memoria Θ(n) para las tablas y O(altura) de pila, que es O(n) en el peor caso.
+La traza de la app copia las tablas en cada paso y cuesta Θ(n²).`,
+      lowerBound: `Teorema. Para todo n ≥ 2, un algoritmo determinista correcto necesita leer los n pesos en el peor caso: Ω(n).
+Demostración (adversario). El árbol es una estrella con centro ρ y n−1 hojas. El adversario responde 1 al leer una hoja y n−1.5 al leer el centro. Supóngase que el algoritmo termina sin leer algún peso; se muestran dos entradas compatibles con lo leído cuyos óptimos son únicos y distintos.
+Si falta una hoja u: con w(u) = 1 el óptimo son las hojas (n−1 > n−1.5); con w(u) = 0 es el centro (n−1.5 > n−2).
+Si falta el centro: con w(ρ) = n−1.5 el óptimo son las hojas; con w(ρ) = n es el centro.
+El algoritmo devuelve lo mismo en las dos, así que falla en una. ∎
+La programación dinámica alcanza Θ(n) y es óptima.`,
       error: `El goloso por mayor peso falla con pesos 3 2 2 y padres 1 1: toma la raíz (3), pero las dos hojas suman 4.`
     }
   });

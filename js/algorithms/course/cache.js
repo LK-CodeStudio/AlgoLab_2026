@@ -68,10 +68,29 @@
     draw: s => `<div class="cells">${s.seq.map((x, k) => `<div class="cell ${k === s.t ? (s.miss ? 'bad' : 'done') : k < s.t ? 'out' : ''}">${k}<b>${esc(x)}</b></div>`).join('')}</div>
       <h2>Caché</h2><div class="slots">${Array.from({ length: s.k }, (_, i) => `<div class="cell ${s.mem[i] === s.seq[s.t] ? 'active' : ''}"><b>${esc(s.mem[i] ?? '·')}</b></div>`).join('')}</div>`,
     notes: {
-      correctness: `Argumento de intercambio. Basta considerar planificaciones que solo cargan lo pedido cuando falta. Afirmación: si una óptima S coincide con Belady en los primeros j pedidos, hay otra S' no peor que coincide en j+1.
-Si difieren en j+1, Belady desaloja e y S desaloja f ≠ e. S' desaloja e y luego imita a S; sus cachés difieren solo en que S tiene e y S' tiene f. Mientras no se pida e ni f, S' hace lo mismo que S; si S desaloja e, S' desaloja f y se igualan. Por la elección de Belady, f se pide antes que e (o ninguno vuelve). Al pedirse f, S falla y desaloja algún h: si h = e, las cachés se igualan; si no, S' desaloja h y carga e (ese movimiento extra se puede posponer sin añadir fallos). S' nunca falla más que S. Por inducción en j, Belady es óptimo.`,
-      complexity: `Esta versión busca hacia adelante el próximo uso de cada uno de los k elementos: O(km) por fallo y O(km²) en total para m pedidos. Precalculando los próximos usos y usando un montículo se logra O(m log k). Memoria: O(k) para la caché, más O(m) de la historia o de las copias.`,
-      lowerBound: `Ω(m): hay que leer cada pedido. En línea (sin conocer el futuro) ninguna regla iguala siempre a Belady; LRU es k-competitiva (Sleator y Tarjan, 1985; resultado citado).`,
+      problem: `Entrada: una sucesión de pedidos x₁, …, x_m sobre un universo de páginas y un entero k ≥ 1 (capacidad). La caché empieza vacía.
+Una planificación decide qué páginas cargar y desalojar, con a lo sumo k en caché, de modo que x_t esté en caché al servir el pedido t. Su coste es la cantidad de cargas.
+Objetivo: hallar una planificación de coste mínimo, conociendo toda la sucesión (versión fuera de línea).
+Definición. Una planificación es reducida si solo carga x_t, y solo cuando falta.
+Regla de Belady: ante un fallo con la caché llena, desalojar la página cuyo próximo pedido es el más lejano (o que no se vuelve a pedir).`,
+      correctness: `Lema 1. Toda planificación S se puede convertir en una reducida sin aumentar el coste.
+Demostración. Toda carga no pedida se pospone hasta que la página se pida; si antes se desaloja o no se pide nunca, se cancela. Las cargas no aumentan y la capacidad se respeta, porque cada página ocupa su lugar más tarde. ∎
+Lema 2 (intercambio). Sea S reducida que coincide con Belady en los primeros j pedidos. Existe S′ reducida que coincide con Belady en los primeros j+1, con coste(S′) ≤ coste(S).
+Demostración. Solo hay que tratar el caso en que en el pedido j+1 Belady desaloja e y S desaloja f ≠ e. S′ desaloja e. Quedan las cachés X∪{e} en S y X∪{f} en S′, con |X| = k−1. Por la elección de Belady, el próximo pedido de f es anterior al de e (o ninguna se vuelve a pedir). S′ imita a S hasta que ocurra uno de estos casos:
+(a) Falta una página ajena a {e,f} y S desaloja e: S′ desaloja f. Las cachés se igualan.
+(b) Falta una página ajena a {e,f} y S desaloja g ∈ X: S′ también desaloja g; la relación se mantiene, con un X nuevo.
+(c) Se pide f: S falla y S′ acierta. Si S desaloja e, se igualan. Si desaloja h ∈ X, S′ desaloja h y carga e: se igualan, y esa carga de S′ compensa la de S.
+El pedido de e no puede llegar antes que (c). Una vez igualadas, S′ copia a S. Así coste(S′) ≤ coste(S). El Lema 1 vuelve reducida a S′ sin cambiar los primeros j+1 pasos. ∎
+Teorema. La regla de Belady es óptima.
+Demostración. Partiendo de una óptima reducida y aplicando el Lema 2 para j = 0, 1, …, m−1, se obtiene una óptima que coincide con Belady en todos los pedidos. ∎
+El desempate alfabético no afecta: solo hay empate entre páginas que no se vuelven a pedir, y el argumento sigue valiendo.`,
+      complexity: `Un acierto es O(1) con un conjunto hash.
+Esta implementación: en cada desalojo ordena las k páginas y busca hacia adelante el próximo uso de cada una: O(k log k + k·m). Total O(m·k·(m + log k)) = O(k·m²). La historia y las copias de la traza son de la visualización.
+Implementación eficiente: se precalcula en una pasada de derecha a izquierda prox[t], el siguiente pedido de x_t, y se guarda la caché en un montículo de máximos por próximo uso. Cada pedido cuesta O(log k): total O(m log k) esperado, con memoria O(m+k).`,
+      lowerBound: `Cota fuera de línea: hay que leer los m pedidos, Ω(m), porque un pedido no leído puede ser una página nueva que obliga a una carga.
+Teorema (límite de las reglas en línea). Con k+1 páginas, para todo algoritmo determinista que no conozca el futuro existe una sucesión en la que falla siempre, mientras Belady falla a lo sumo k + ⌈m/k⌉ veces.
+Demostración. El adversario pide siempre la página que falta en la caché del algoritmo: m fallos. En Belady, tras las primeras cargas, cuando desaloja e las otras k−1 páginas de la caché se piden antes que e, así que entre ese fallo y el siguiente hay al menos k pedidos. ∎
+Luego ninguna regla en línea determinista tiene razón competitiva menor que k (asintóticamente). LRU es k-competitiva (Sleator y Tarjan, 1985; citado).`,
       error: `Belady con ventana de 3 decide sin ver los usos lejanos. Con k = 3 y pedidos baeceeda da 6 fallos frente a 5. El intercambio necesita saber que f se pide antes que e, y la ventana no puede garantizarlo.`
     }
   });

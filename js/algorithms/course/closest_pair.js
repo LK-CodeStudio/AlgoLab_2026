@@ -83,12 +83,27 @@
         ${s.points.map(p => `<circle cx="${at(p)[0]}" cy="${at(p)[1]}" r="5" fill="${s.range && (p[0] < s.range[0] || p[0] > s.range[1]) ? '#3a427f' : '#2e90fa'}"><title>${p}</title></circle>`).join('')}</svg>`;
     },
     notes: {
-      correctness: `Precondición: al menos 2 puntos. Postcondición: se devuelve la distancia mínima entre dos de ellos.
-Inducción en |Q|. Con |Q| ≤ 3 se prueban todos los pares. Si |Q| > 3, se divide por la recta x = xm en dos mitades estrictamente menores (por eso termina); el par óptimo está en la izquierda, en la derecha o cruza. Por hipótesis de inducción, d es el mínimo de los dos primeros casos.
-Si un par cruzado está a distancia < d, ambos puntos distan menos de d de la recta, así que están en la franja S. Ordenada S por y, sea p el de menor posición; el otro, q, cumple y(q) − y(p) < d y está en un rectángulo de 2d × d sobre p. Cada cuadrado d × d de ese rectángulo pertenece a una mitad, cuyos puntos distan entre sí al menos d, y por tanto contiene a lo sumo 4. Hay a lo sumo 8 puntos contando p: q está entre los 7 siguientes.`,
-      complexity: `Esta implementación ordena la franja por y en cada llamada: T(n) = 2T(n/2) + O(n log n) = O(n log² n). Manteniendo la lista ordenada por y, el paso de combinar es O(n) y T(n) = O(n log n). Memoria: O(n).
-La comprobación final por fuerza bruta, O(n²), es solo verificación.`,
-      lowerBound: `Ω(n log n) en el modelo de árboles de decisión algebraicos, por reducción desde distinción de elementos: dados a1..an se crean los puntos (ai, 0); la distancia mínima es 0 si y solo si hay repetidos, y la transformación cuesta O(n). Con azar y función piso (rejilla) se logra O(n) esperado, fuera de ese modelo.`,
+      problem: `Entrada: una sucesión P de n ≥ 2 puntos del plano.
+Distancia euclídea: dist(p,q) = √((p_x−q_x)² + (p_y−q_y)²).
+Salida: el valor δ* = mín {dist(pᵢ,pⱼ) : i < j} y un par que lo alcanza. Puntos repetidos cuentan como distintos, y en ese caso δ* = 0.`,
+      correctness: `Teorema. rec(Q) devuelve la distancia mínima entre dos puntos de Q, para Q ordenado por x con |Q| ≥ 2.
+Demostración. Inducción fuerte en |Q|. Base: con |Q| ≤ 3 se prueban todos los pares. Paso: con |Q| ≥ 4 ambas mitades L y R tienen al menos 2 puntos y son estrictamente menores (terminación). Sea x_m la abscisa del primer punto de R; todo punto de L tiene x ≤ x_m y todo punto de R tiene x ≥ x_m. Por hipótesis, d = mín(rec(L), rec(R)) es el mínimo de los pares contenidos en una mitad. Falta ver que todo par cruzado p ∈ L, q ∈ R con dist(p,q) < d se examina.
+Lema 1. p y q están en la franja S = {z ∈ Q : |z_x − x_m| < d}.
+Demostración. x_m − p_x ≤ q_x − p_x ≤ dist(p,q) < d, y análogamente para q. ∎
+Lema 2 (empaquetamiento). Un cuadrado cerrado de lado d > 0 contiene a lo sumo 4 puntos a distancia mutua ≥ d.
+Demostración. Se divide en cuatro cuadrados de lado d/2, de diámetro d/√2 < d: cada uno contiene a lo sumo un punto. ∎
+Lema 3. Si S está ordenada por y, los dos puntos del par distan a lo sumo 7 posiciones.
+Demostración. Sea u el que aparece primero y v el otro, con 0 ≤ v_y − u_y < d. Los puntos de S entre u y v están en el rectángulo [x_m−d, x_m+d] × [u_y, u_y+d], formado por un cuadrado para L y otro para R. Por el Lema 2 cada uno tiene a lo sumo 4 puntos de su mitad (que distan entre sí ≥ d). Hay a lo sumo 8 contando u, luego v está entre los 7 siguientes. ∎
+Si d = 0 no hay par que mejorar. Así, el valor devuelto es el mínimo de los tres casos, que cubren todos los pares, y siempre es la distancia de un par real. ∎`,
+      complexity: `Sea T(n) el coste de rec sobre n puntos. Cada llamada divide, filtra la franja (O(n)), la ordena por y (O(n log n)) y calcula a lo sumo 7·|S| distancias (O(n)).
+Teorema. T(n) = 2T(n/2) + O(n log n) = O(n log² n).
+Demostración. El nivel k del árbol de recursión tiene 2^k subproblemas de tamaño ≈ n/2^k, con coste total O(n log(n/2^k)). Sumando sobre log₂ n niveles se obtiene O(n log² n). ∎
+Mejora: si cada llamada devuelve además sus puntos ordenados por y, se obtiene el orden de Q por mezcla en O(n); entonces T(n) = 2T(n/2) + O(n) = O(n log n).
+Memoria extra: O(n). La fuerza bruta final, O(n²), es solo verificación de la app.`,
+      lowerBound: `Modelo: árbol de decisión algebraico.
+Teorema. Hallar el par más cercano requiere Ω(n log n).
+Demostración. Distinción de elementos (¿son distintos a₁, …, aₙ?) requiere Ω(n log n) en este modelo (Ben-Or, 1983; citado). Dada una instancia, se construyen en O(n) los puntos (aᵢ, 0). Hay un repetido si y solo si δ* = 0. Si el par más cercano se hallara en o(n log n), también se decidiría la distinción en o(n log n). ∎
+El algoritmo con mezcla por y es óptimo en este modelo; la versión de la app queda a un factor log n. Con azar y función piso (rejilla), fuera del modelo, se logra O(n) esperado (citado).`,
       error: `Revisar un solo vecino es incorrecto. Puntos 54,18 47,28 44,21 42,0 45,30 52,29: la variante devuelve 5.10 y el mínimo es 2.83. La demostración solo garantiza que q está entre los 7 siguientes, no que sea el inmediato. Con 3 vecinos no encontré contraejemplo en pruebas aleatorias, pero el argumento de arriba no lo demuestra.`
     }
   });

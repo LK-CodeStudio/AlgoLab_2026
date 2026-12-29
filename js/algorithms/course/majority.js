@@ -50,11 +50,22 @@
     ],
     draw: s => `<div class="cells">${s.A.map((x, k) => `<div class="cell ${k === s.i ? 'active' : x === s.cand ? 'done' : ''}">${k}<b>${esc(x)}</b></div>`).join('')}</div><h2>Candidato: ${esc(s.cand ?? '—')}</h2>`,
     notes: {
-      correctness: `Invariante: tras procesar un prefijo, este se puede separar en c copias del candidato sin emparejar y el resto emparejado en parejas de elementos distintos.
-Inicio: prefijo vacío, c = 0. Paso: si c = 0, todo estaba emparejado y x queda como única copia libre; si x es el candidato, hay una copia libre más; si no, x se empareja con una copia libre (existe, pues c > 0).
-Al final, supongamos que m aparece más de n/2 veces y no es el candidato. Los elementos libres no son m y cada pareja contiene a lo sumo un m, así que m aparece a lo sumo n/2 veces: contradicción. Por tanto, si hay mayoría es el candidato, y la segunda pasada decide si lo es. Termina porque son dos recorridos finitos.`,
-      complexity: `Primera pasada: n iteraciones, a lo sumo una comparación por iteración. Segunda: n comparaciones. Total Θ(n) y O(1) de memoria extra.`,
-      lowerBound: `Ω(n). Sea una entrada con todos los elementos iguales a a. Si el algoritmo responde a habiendo comparado a lo sumo ⌊n/2⌋ posiciones, el adversario sustituye las no comparadas (al menos la mitad) por valores nuevos y distintos. Las comparaciones dan lo mismo, pero a ya no es mayoría. Hay que examinar más de n/2 posiciones, y cada comparación examina a lo sumo dos.`,
+      problem: `Entrada: una sucesión A[0..n−1], n ≥ 1, de elementos sobre los que solo se puede preguntar si dos son iguales (no hay orden ni hash).
+Definición. m es mayoritario si |{i : A[i] = m}| > n/2. Hay a lo sumo uno, porque dos sumarían más de n apariciones.
+Salida: el elemento mayoritario si existe; si no, «no hay mayoría».`,
+      correctness: `Invariante. Tras procesar un prefijo, sus posiciones se pueden dividir en c posiciones «libres», todas con el valor del candidato, y el resto agrupado en parejas de valores distintos.
+Demostración. Inducción en la longitud del prefijo. Vacío: c = 0. Sea x el nuevo elemento. Si c = 0, todo está emparejado; x pasa a candidato y queda libre (c = 1). Si c > 0 y x es el candidato, x queda libre (c+1). Si c > 0 y x es distinto, se empareja x con una posición libre (c−1). En los tres casos se conserva la partición. ∎
+Teorema 1. Si existe un mayoritario m, al final es el candidato.
+Demostración. Supóngase que no lo es (o c = 0). Las posiciones libres no contienen m y cada pareja contiene a lo sumo una m. Entonces m aparece a lo sumo ⌊n/2⌋ veces. Contradicción. ∎
+Teorema 2. El algoritmo completo es correcto.
+Demostración. La segunda pasada cuenta las apariciones del candidato y lo devuelve solo si superan n/2. Si hay mayoría, es el candidato (Teorema 1) y se devuelve; si no la hay, ningún elemento pasa la prueba. Termina porque son dos recorridos finitos. ∎
+El recíproco del Teorema 1 es falso: que haya candidato no implica que haya mayoría.`,
+      complexity: `Primera pasada: n iteraciones, con a lo sumo una prueba de igualdad por iteración (ninguna cuando c = 0). Segunda pasada: n pruebas.
+Total: a lo sumo 2n−1 pruebas y Θ(n) tiempo en todos los casos.
+Memoria extra: un candidato y un contador, O(1) celdas (O(log n) bits para el contador).`,
+      lowerBound: `Teorema. Todo algoritmo determinista que use pruebas de igualdad necesita Ω(n) pruebas en el peor caso.
+Demostración (adversario). Se ejecuta el algoritmo con todos los elementos iguales a a; debe responder a. Supongamos que las pruebas involucran a lo sumo ⌊n/2⌋ posiciones. El adversario sustituye las posiciones no involucradas, que son al menos ⌈n/2⌉, por valores nuevos y distintos. Todas las pruebas realizadas dan lo mismo, así que la respuesta sigue siendo a, pero a aparece a lo sumo ⌊n/2⌋ veces: es incorrecta. Luego se involucran al menos ⌊n/2⌋+1 posiciones y, como cada prueba involucra dos, se hacen al menos ⌈(⌊n/2⌋+1)/2⌉ pruebas. ∎
+Boyer-Moore es óptimo en orden, con memoria constante.`,
       error: `El atajo devuelve el candidato si c > 0. Con A B C responde C, que no es mayoría. El invariante solo dice «si hay mayoría, es el candidato»; la recíproca es falsa.`
     }
   });
