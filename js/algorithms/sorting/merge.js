@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Algo = globalThis.Algo;
-  const { drawBars } = AlgoLab.ui;
+  const { drawBars, esc } = AlgoLab.ui;
   const { numbers } = AlgoLab.inputs;
 
   function mergeSort(a, c, t) {
@@ -15,16 +15,44 @@
       const left = a.slice(lo, mid + 1);
       const right = a.slice(mid + 1, hi + 1);
       let i = 0, j = 0, k = lo;
+      const mergeFrame = phase => ({
+        phase, lo, mid, hi, left, right, i, j, k, output: a.slice(lo, k)
+      });
       while (i < left.length && j < right.length) {
         c.comparisons++;
         const takeLeft = left[i] <= right[j];
-        a[k] = takeLeft ? left[i++] : right[j++];
+        const value = takeLeft ? left[i] : right[j];
+        t?.('combine', `Se comparan ${left[i]} y ${right[j]}; se elige ${value}.`, {
+          range: [lo, hi], active: [k], merge: mergeFrame('compare')
+        });
+        const written = k++;
+        a[written] = value;
+        if (takeLeft) i++;
+        else j++;
         c.writes++;
-        t?.('combine', `Mezcla: se escribe ${a[k]} en la posición ${k}.`, { range: [lo, hi], active: [k] });
-        k++;
+        t?.('combine', `Se escribe ${value} en A[${written}].`, {
+          range: [lo, hi], active: [written], merge: mergeFrame('write')
+        });
       }
-      while (i < left.length) { a[k++] = left[i++]; c.writes++; t?.('combine', `Se copia el resto izquierdo: ${a[k - 1]}.`, { range: [lo, hi], active: [k - 1] }); }
-      while (j < right.length) { a[k++] = right[j++]; c.writes++; t?.('combine', `Se copia el resto derecho: ${a[k - 1]}.`, { range: [lo, hi], active: [k - 1] }); }
+      while (i < left.length) {
+        const written = k++;
+        a[written] = left[i++];
+        c.writes++;
+        t?.('combine', `Se copia ${a[written]} del resto izquierdo a A[${written}].`, {
+          range: [lo, hi], active: [written], merge: mergeFrame('write')
+        });
+      }
+      while (j < right.length) {
+        const written = k++;
+        a[written] = right[j++];
+        c.writes++;
+        t?.('combine', `Se copia ${a[written]} del resto derecho a A[${written}].`, {
+          range: [lo, hi], active: [written], merge: mergeFrame('write')
+        });
+      }
+      t?.('combine', `Se completó la mezcla de A[${lo}..${hi}].`, {
+        range: [lo, hi], merge: mergeFrame('done')
+      });
     };
     sort(0, a.length - 1);
   }
@@ -53,7 +81,43 @@
       'mergeSort(medio+1, hi)',
       ['mezclar(lo, medio, hi)', 'combine']
     ],
-    draw: drawBars,
+    draw(s) {
+      const frame = s.hl.merge;
+      if (!frame) return drawBars(s);
+
+      const sourceRow = (name, values, start, pointer) => `
+        <div class="merge-row">
+          <strong>${name}</strong>
+          <div class="merge-items">${values.map((value, index) => {
+            const state = index < pointer ? 'used' : frame.phase === 'compare' && index === pointer ? 'active' : '';
+            return `<div class="merge-item ${state}"><span>${start + index}</span><b>${esc(value)}</b></div>`;
+          }).join('')}</div>
+          <span class="merge-pointer">${pointer < values.length ? `puntero: ${start + pointer}` : 'sin elementos'}</span>
+        </div>`;
+      const output = s.arr.map((value, index) => {
+        if (index < frame.lo || index > frame.hi)
+          return `<div class="merge-item context"><span>${index}</span><b>${esc(value)}</b></div>`;
+        const offset = index - frame.lo;
+        if (offset < frame.output.length) {
+          const latest = frame.phase === 'write' && offset === frame.output.length - 1;
+          return `<div class="merge-item ${latest ? 'latest' : 'written'}"><span>${index}</span><b>${esc(frame.output[offset])}</b></div>`;
+        }
+        const target = frame.phase !== 'done' && index === frame.k ? 'target' : 'empty';
+        return `<div class="merge-item ${target}"><span>${index}</span><b>${target === 'target' ? '←' : '·'}</b></div>`;
+      }).join('');
+
+      return `<div class="merge-view">
+        <p class="merge-title">Mezclando A[${frame.lo}..${frame.hi}] · destino k = ${frame.k}</p>
+        ${sourceRow(`Izquierdo · A[${frame.lo}..${frame.mid}]`, frame.left, frame.lo, frame.i)}
+        ${sourceRow(`Derecho · A[${frame.mid + 1}..${frame.hi}]`, frame.right, frame.mid + 1, frame.j)}
+        <div class="merge-row merge-result">
+          <strong>Resultado en A</strong>
+          <div class="merge-items">${output}</div>
+          <span class="merge-pointer">${frame.output.length} de ${frame.hi - frame.lo + 1} escritos</span>
+        </div>
+      </div>
+      ${AlgoLab.ui.legend([['amber', 'Comparando'], ['green', 'Ya escrito'], ['blue', 'Siguiente posición']])}`;
+    },
     notes: {
       problem: `Entrada: una sucesión A = (a₀, …, aₙ₋₁) de n números (n ≥ 1) en un arreglo.
 Salida: el mismo arreglo, reordenado en el sitio como A′ = (a′₀, …, a′ₙ₋₁).

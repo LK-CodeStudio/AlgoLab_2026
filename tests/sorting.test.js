@@ -17,6 +17,30 @@ test('the trace ends with the sorted array', () => {
     assert.deepEqual(A.traceSort(sort, [12, 7, 18, 5, 11, 9]).at(-1).arr, [5, 7, 9, 11, 12, 18]);
 });
 
+test('merge sort traces comparisons separately from writes into the output', () => {
+  const steps = A.traceSort(A.SORTS.merge, [4, 1, 3, 2]);
+  const frames = steps.filter(step => step.hl.merge);
+  const comparison = frames.find(step => step.hl.merge.phase === 'compare');
+  const write = frames.find(step => step.hl.merge.phase === 'write');
+
+  assert.ok(comparison);
+  assert.ok(write);
+  assert.equal(comparison.msg, 'Se comparan 4 y 1; se elige 1.');
+  assert.deepEqual(comparison.hl.merge.output, []);
+  assert.equal(write.msg, 'Se escribe 1 en A[0].');
+  assert.deepEqual(write.hl.merge.output, [1]);
+  assert.equal(write.stats.comparisons, comparison.stats.comparisons);
+  assert.equal(write.stats.writes, comparison.stats.writes + 1);
+  assert.equal(frames.at(-1).hl.merge.phase, 'done');
+  assert.deepEqual(frames.at(-1).arr, [1, 2, 3, 4]);
+
+  const algorithm = AlgoLab.find('merge');
+  const html = algorithm.draw(comparison, { values: [4, 1, 3, 2] }, algorithm);
+  assert.match(html, /Izquierdo/);
+  assert.match(html, /Derecho/);
+  assert.match(html, /class="merge-item active"/);
+});
+
 test('bubble sort on reversed input makes n(n-1)/2 comparisons', () => {
   assert.equal(A.benchmark('bubble', 1000, 'reversed', 1).comparisons, 499500);
 });

@@ -9,7 +9,15 @@
     const a = input.slice(), c = { comparisons: 0, writes: 0 }, steps = [];
     const t = (line, msg, hl = {}) => steps.push({
       line, msg, arr: a.slice(), stats: { ...c },
-      hl: { active: hl.active, pivot: hl.pivot, range: hl.range, done: hl.done && hl.done.slice() }
+      hl: {
+        active: hl.active, pivot: hl.pivot, range: hl.range, done: hl.done && hl.done.slice(),
+        merge: hl.merge && {
+          ...hl.merge,
+          left: hl.merge.left.slice(),
+          right: hl.merge.right.slice(),
+          output: hl.merge.output.slice()
+        }
+      }
     });
     t(null, 'Arreglo inicial.');
     fn(a, c, t);
